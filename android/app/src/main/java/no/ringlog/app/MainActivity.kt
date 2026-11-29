@@ -41,7 +41,8 @@ import no.ringlog.app.ui.hatches.HatchDetailScreen
 import no.ringlog.app.ui.hatches.HatchFinishScreen
 import no.ringlog.app.ui.hatches.HatchFormScreen
 import no.ringlog.app.ui.hatches.HatchListScreen
-import no.ringlog.app.ui.hatches.HatchShareScreen
+import no.ringlog.app.ui.share.ShareScreen
+import no.ringlog.app.ui.share.ShareTarget
 import no.ringlog.app.ui.hatches.HatchViewModel
 import no.ringlog.app.ui.log.DailyLogScreen
 import no.ringlog.app.ui.theme.RingLogTheme
@@ -155,6 +156,14 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore) {
                     },
                     onAddBird  = { fId -> navController.navigate("flock/$fId/add-bird") },
                     onBatchAdd = { fId -> navController.navigate("flock/$fId/batch-add") },
+                    onShare    = { fId -> navController.navigate("flock/$fId/share") },
+                )
+            }
+            composable("flock/{id}/share", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
+                ShareScreen(
+                    target = ShareTarget.FLOCK,
+                    id     = it.arguments!!.getInt("id"),
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("flock/{id}/add-bird", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
@@ -268,8 +277,9 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore) {
             }
             composable("hatch/{id}/share", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
                 val id = it.arguments!!.getInt("id")
-                HatchShareScreen(
-                    hatchId = id,
+                ShareScreen(
+                    target  = ShareTarget.HATCH,
+                    id      = id,
                     onBack  = { navController.popBackStack() },
                 )
             }

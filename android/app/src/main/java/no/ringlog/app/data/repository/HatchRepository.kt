@@ -5,8 +5,8 @@ import no.ringlog.app.data.api.Hatch
 import no.ringlog.app.data.api.HatchFinishRequest
 import no.ringlog.app.data.api.HatchFinishResponse
 import no.ringlog.app.data.api.HatchRequest
-import no.ringlog.app.data.api.HatchShare
-import no.ringlog.app.data.api.HatchShareRequest
+import no.ringlog.app.data.api.Share
+import no.ringlog.app.data.api.ShareRequest
 import no.ringlog.app.data.api.HatchesResponse
 import no.ringlog.app.data.api.RingLogApi
 import javax.inject.Inject
@@ -50,13 +50,13 @@ class HatchRepository @Inject constructor(
         if (!resp.isSuccessful) throw errors.of(resp, R.string.err_delete)
     }
 
-    suspend fun getShares(id: Int): Result<List<HatchShare>> = errors.call {
+    suspend fun getShares(id: Int): Result<List<Share>> = errors.call {
         val resp = api.hatchShares(id)
         if (resp.isSuccessful) resp.body()!! else throw errors.of(resp, R.string.err_load)
     }
 
-    suspend fun addShare(id: Int, username: String, canEdit: Boolean): Result<HatchShare> = errors.call {
-        val resp = api.addHatchShare(id, HatchShareRequest(username, canEdit))
+    suspend fun addShare(id: Int, username: String, canEdit: Boolean): Result<Share> = errors.call {
+        val resp = api.addHatchShare(id, ShareRequest(username, canEdit))
         if (resp.isSuccessful) resp.body()!!
         else throw errors.of(resp, R.string.err_save,
             404 to R.string.err_user_not_found, 400 to R.string.err_share_self)

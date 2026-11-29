@@ -115,6 +115,7 @@
 
     <!-- Sharing -->
     <string name="share_hatch">Del klekkeplan</string>
+    <string name="share_flock">Del flokk</string>
     <string name="share_with_user">Del med bruker</string>
     <string name="can_edit">Kan redigere</string>
     <string name="no_shares">Ikke delt med noen.</string>

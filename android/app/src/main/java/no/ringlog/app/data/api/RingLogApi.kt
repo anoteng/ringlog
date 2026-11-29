@@ -119,11 +119,20 @@ interface RingLogApi {
     @DELETE("hatches/{id}")
     suspend fun deleteHatch(@Path("id") id: Int): Response<OkResponse>
 
+    @GET("flocks/{id}/shares")
+    suspend fun flockShares(@Path("id") id: Int): Response<List<Share>>
+
+    @POST("flocks/{id}/shares")
+    suspend fun addFlockShare(@Path("id") id: Int, @Body body: ShareRequest): Response<Share>
+
+    @DELETE("flocks/{id}/shares/{shareId}")
+    suspend fun revokeFlockShare(@Path("id") id: Int, @Path("shareId") shareId: Int): Response<OkResponse>
+
     @GET("hatches/{id}/shares")
-    suspend fun hatchShares(@Path("id") id: Int): Response<List<HatchShare>>
+    suspend fun hatchShares(@Path("id") id: Int): Response<List<Share>>
 
     @POST("hatches/{id}/shares")
-    suspend fun addHatchShare(@Path("id") id: Int, @Body body: HatchShareRequest): Response<HatchShare>
+    suspend fun addHatchShare(@Path("id") id: Int, @Body body: ShareRequest): Response<Share>
 
     @DELETE("hatches/{id}/shares/{shareId}")
     suspend fun revokeHatchShare(@Path("id") id: Int, @Path("shareId") shareId: Int): Response<OkResponse>

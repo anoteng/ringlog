@@ -157,8 +157,8 @@ data class HatchFinishRequest(
 
 data class HatchFinishResponse(val ok: Boolean, val flock_id: Int?, val created_bird_ids: List<Int>)
 
-data class HatchShare(val id: Int, val username: String, val can_edit: Boolean)
-data class HatchShareRequest(val username: String, val can_edit: Boolean)
+data class Share(val id: Int, val username: String, val can_edit: Boolean)
+data class ShareRequest(val username: String, val can_edit: Boolean)
 
 data class OkResponse(val ok: Boolean, val error: String? = null)
 data class ErrorResponse(val error: String)

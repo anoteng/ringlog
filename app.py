@@ -2464,5 +2464,62 @@ def api_revoke_hatch_share(hatch_id, share_id):
     return jsonify({"ok": True})
 
 
+def _own_flock_id(flock_id):
+    row = get_db().execute("SELECT id FROM flocks WHERE id=? AND user_id=?",
+                           (flock_id, g.user["id"])).fetchone()
+    return row["id"] if row else None
+
+
+@app.route("/api/v1/flocks/<int:flock_id>/shares")
+@api_login_required
+def api_flock_shares(flock_id):
+    if _own_flock_id(flock_id) is None:
+        return jsonify({"error": "Not found or not owner"}), 404
+    rows = get_db().execute(
+        """SELECT fs.id, u.username, fs.can_edit
+           FROM flock_shares fs JOIN users u ON u.id = fs.grantee_id
+           WHERE fs.flock_id = ? ORDER BY u.username""",
+        (flock_id,)
+    ).fetchall()
+    return jsonify([{"id": r["id"], "username": r["username"], "can_edit": bool(r["can_edit"])} for r in rows])
+
+
+@app.route("/api/v1/flocks/<int:flock_id>/shares", methods=["POST"])
+@api_login_required
+def api_add_flock_share(flock_id):
+    if _own_flock_id(flock_id) is None:
+        return jsonify({"error": "Not found or not owner"}), 404
+    f = request.get_json(silent=True) or {}
+    username = (f.get("username") or "").strip()
+    can_edit = 1 if f.get("can_edit") else 0
+    db = get_db()
+    target = db.execute("SELECT id, username FROM users WHERE username = ?", (username,)).fetchone()
+    if not target:
+        return jsonify({"error": "User not found"}), 404
+    if target["id"] == g.user["id"]:
+        return jsonify({"error": "Cannot share with yourself"}), 400
+    try:
+        db.execute("INSERT INTO flock_shares (flock_id, grantee_id, can_edit) VALUES (?,?,?)",
+                   (flock_id, target["id"], can_edit))
+    except pymysql.IntegrityError:
+        db.execute("UPDATE flock_shares SET can_edit=? WHERE flock_id=? AND grantee_id=?",
+                   (can_edit, flock_id, target["id"]))
+    db.commit()
+    share = db.execute("SELECT id FROM flock_shares WHERE flock_id=? AND grantee_id=?",
+                       (flock_id, target["id"])).fetchone()
+    return jsonify({"id": share["id"], "username": target["username"], "can_edit": bool(can_edit)}), 201
+
+
+@app.route("/api/v1/flocks/<int:flock_id>/shares/<int:share_id>", methods=["DELETE"])
+@api_login_required
+def api_revoke_flock_share(flock_id, share_id):
+    if _own_flock_id(flock_id) is None:
+        return jsonify({"error": "Not found or not owner"}), 404
+    db = get_db()
+    db.execute("DELETE FROM flock_shares WHERE id=? AND flock_id=?", (share_id, flock_id))
+    db.commit()
+    return jsonify({"ok": True})
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

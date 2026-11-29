@@ -115,6 +115,7 @@
 
     <!-- Sharing -->
     <string name="share_hatch">Broedplan delen</string>
+    <string name="share_flock">Koppel delen</string>
     <string name="share_with_user">Delen met gebruiker</string>
     <string name="can_edit">Mag bewerken</string>
     <string name="no_shares">Niet gedeeld met iemand.</string>

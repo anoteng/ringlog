@@ -1,4 +1,4 @@
-package no.ringlog.app.ui.hatches
+package no.ringlog.app.ui.share
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,15 +18,16 @@ import no.ringlog.app.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HatchShareScreen(
-    hatchId: Int,
+fun ShareScreen(
+    target: ShareTarget,
+    id: Int,
     onBack: () -> Unit,
-    vm: HatchShareViewModel = hiltViewModel(),
+    vm: ShareViewModel = hiltViewModel(),
 ) {
     val state      by vm.state.collectAsStateWithLifecycle()
     val actionError by vm.actionError.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) { vm.load(hatchId) }
+    LaunchedEffect(Unit) { vm.load(target, id) }
 
     var username  by remember { mutableStateOf("") }
     var canEdit   by remember { mutableStateOf(false) }
@@ -43,7 +44,7 @@ fun HatchShareScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.share_hatch)) },
+                title = { Text(stringResource(if (target == ShareTarget.FLOCK) R.string.share_flock else R.string.share_hatch)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
@@ -78,7 +79,7 @@ fun HatchShareScreen(
             }
             Button(
                 onClick = {
-                    vm.addShare(hatchId, username.trim(), canEdit)
+                    vm.addShare(target, id, username.trim(), canEdit)
                     username = ""
                     canEdit = false
                 },
@@ -89,11 +90,11 @@ fun HatchShareScreen(
             HorizontalDivider()
 
             when (val s = state) {
-                is HatchShareViewModel.SharesState.Loading ->
+                is ShareViewModel.SharesState.Loading ->
                     CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-                is HatchShareViewModel.SharesState.Error ->
+                is ShareViewModel.SharesState.Error ->
                     Text(s.msg, color = MaterialTheme.colorScheme.error)
-                is HatchShareViewModel.SharesState.Success -> {
+                is ShareViewModel.SharesState.Success -> {
                     if (s.shares.isEmpty()) {
                         Text(stringResource(R.string.no_shares),
                              style = MaterialTheme.typography.bodySmall,
@@ -110,7 +111,7 @@ fun HatchShareScreen(
                                         )
                                     },
                                     trailingContent = {
-                                        IconButton(onClick = { vm.revokeShare(hatchId, share.id) }) {
+                                        IconButton(onClick = { vm.revokeShare(target, id, share.id) }) {
                                             Icon(Icons.Default.Delete, stringResource(R.string.revoke))
                                         }
                                     }

@@ -11,6 +11,8 @@ import no.ringlog.app.data.api.FlocksResponse
 import no.ringlog.app.data.api.LogEntry
 import no.ringlog.app.data.api.LogUpsertRequest
 import no.ringlog.app.data.api.RingLogApi
+import no.ringlog.app.data.api.Share
+import no.ringlog.app.data.api.ShareRequest
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -117,5 +119,22 @@ class FlockRepository @Inject constructor(
     suspend fun upsertLog(flockId: Int, date: String, eggs: Int?, light: Float?, bedding: Boolean, notes: String?): Result<Unit> = errors.call {
         val resp = api.upsertLog(flockId, date, LogUpsertRequest(eggs, light, bedding, notes))
         if (!resp.isSuccessful) throw errors.of(resp, R.string.err_save)
+    }
+
+    suspend fun getShares(id: Int): Result<List<Share>> = errors.call {
+        val resp = api.flockShares(id)
+        if (resp.isSuccessful) resp.body()!! else throw errors.of(resp, R.string.err_load)
+    }
+
+    suspend fun addShare(id: Int, username: String, canEdit: Boolean): Result<Share> = errors.call {
+        val resp = api.addFlockShare(id, ShareRequest(username, canEdit))
+        if (resp.isSuccessful) resp.body()!!
+        else throw errors.of(resp, R.string.err_save,
+            404 to R.string.err_user_not_found, 400 to R.string.err_share_self)
+    }
+
+    suspend fun revokeShare(flockId: Int, shareId: Int): Result<Unit> = errors.call {
+        val resp = api.revokeFlockShare(flockId, shareId)
+        if (!resp.isSuccessful) throw errors.of(resp, R.string.err_delete)
     }
 }

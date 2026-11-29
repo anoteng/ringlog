@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ fun FlockDetailScreen(
     onReportClick: (Int, String) -> Unit,
     onAddBird: (Int) -> Unit = {},
     onBatchAdd: (Int) -> Unit = {},
+    onShare: (Int) -> Unit = {},
     vm: FlockViewModel = hiltViewModel(),
 ) {
     val state by vm.detailState.collectAsStateWithLifecycle()
@@ -53,6 +55,11 @@ fun FlockDetailScreen(
                     }
                 },
                 actions = {
+                    if (flock?.is_owner == true) {
+                        IconButton(onClick = { onShare(flockId) }) {
+                            Icon(Icons.Default.Share, stringResource(R.string.share_flock))
+                        }
+                    }
                     if (canEdit) {
                         IconButton(onClick = { onBatchAdd(flockId) }) {
                             Icon(Icons.Default.PlaylistAdd, stringResource(R.string.batch_add))
