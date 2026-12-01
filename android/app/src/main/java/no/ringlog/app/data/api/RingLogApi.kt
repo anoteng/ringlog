@@ -136,4 +136,23 @@ interface RingLogApi {
 
     @DELETE("hatches/{id}/shares/{shareId}")
     suspend fun revokeHatchShare(@Path("id") id: Int, @Path("shareId") shareId: Int): Response<OkResponse>
+
+    // Egg sales
+    @GET("sales")
+    suspend fun sales(): Response<SalesResponse>
+
+    @PUT("sales/settings")
+    suspend fun updateSalesSettings(@Body body: SalesSettingsRequest): Response<OkResponse>
+
+    @POST("sales/pools/{id}/stock")
+    suspend fun adjustStock(@Path("id") poolId: Int, @Body body: StockRequest): Response<OkResponse>
+
+    @POST("sales/orders")
+    suspend fun addOrder(@Body body: NewOrderRequest): Response<SalesOrder>
+
+    @POST("sales/orders/{id}/status")
+    suspend fun setOrderStatus(@Path("id") id: Int, @Body body: OrderStatusRequest): Response<SalesOrder>
+
+    @PATCH("sales/orders/{id}")
+    suspend fun patchOrder(@Path("id") id: Int, @Body body: OrderPatchRequest): Response<SalesOrder>
 }

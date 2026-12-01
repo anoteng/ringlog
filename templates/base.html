@@ -102,6 +102,7 @@
                     <a href="{{ url_for('flocks') }}">{{ _('My Flocks') }}</a>
                     <a href="{{ url_for('daily_log') }}">{{ _('Daily Log') }}</a>
                     <a href="{{ url_for('hatches') }}">{{ _('Hatches') }}</a>
+                    {% if sales_enabled %}<a href="{{ url_for('sales.queue') }}">{{ _('Egg sales') }}</a>{% endif %}
                     <a href="{{ url_for('settings') }}">{{ _('Settings') }}</a>
                     <span class="sep">|</span>
                     <span class="username">{{ current_user.username }}</span>

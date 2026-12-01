@@ -2521,5 +2521,10 @@ def api_revoke_flock_share(flock_id, share_id):
     return jsonify({"ok": True})
 
 
+# Egg sales (separate module; imports helpers from this one)
+from sales import bp as sales_bp  # noqa: E402
+app.register_blueprint(sales_bp)
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

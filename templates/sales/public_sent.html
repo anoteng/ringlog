@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom:1rem;">{{ _('Check your email') }}</h2>
+    <p>{{ _('We have sent a confirmation link to %(email)s. Open it to confirm your place on the waiting list.', email=email) }}</p>
+    <p style="margin-top:0.75rem; color:#666; font-size:0.9rem;">{{ _('Unconfirmed orders are deleted after 48 hours.') }}</p>
+</div>
+{% endblock %}

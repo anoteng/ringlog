@@ -1,0 +1,5 @@
+<div class="filters" style="margin-bottom:1rem;">
+    <a class="btn btn-sm {{ 'btn-primary' if active == 'queue' }}" href="{{ url_for('sales.queue') }}">{{ _('Waiting list') }}</a>
+    <a class="btn btn-sm {{ 'btn-primary' if active == 'setup' }}" href="{{ url_for('sales.setup') }}">{{ _('Stock, products and settings') }}</a>
+    {% if settings.enabled %}<a href="{{ public_url }}" target="_blank" style="margin-left:auto; font-size:0.9rem;">{{ _('Public order page') }} ↗</a>{% endif %}
+</div>

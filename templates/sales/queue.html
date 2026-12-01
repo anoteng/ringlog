@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% macro order_row(o, actions) %}
+<tr>
+    <td>{% if o.position %}{{ o.position }}{% endif %}</td>
+    <td><a href="{{ url_for('sales.order_edit', order_id=o.id) }}">{{ o.customer_name }}</a>
+        {% if o.customer_phone %}<br><small><a href="tel:{{ o.customer_phone }}">{{ o.customer_phone }}</a></small>{% endif %}
+        {% if o.customer_email %}<br><small>{{ o.customer_email }}</small>{% endif %}</td>
+    <td>{{ o.quantity }} × {{ o.product_name }}<br><small>{{ (o.quantity * o.unit_price)|kr }}{% if o.returns_packaging %} · {{ _('returns packaging') }}{% endif %}</small></td>
+    <td><small>{{ _('Pickup') if o.delivery == 'pickup' else _('Delivery') }}{% if o.delivery_note %}: {{ o.delivery_note }}{% endif %}</small>
+        {% if o.customer_note %}<br><small title="{{ o.customer_note }}">«{{ o.customer_note|truncate(40) }}»</small>{% endif %}
+        {% if o.seller_note %}<br><small style="color:#888;">{{ o.seller_note|truncate(40) }}</small>{% endif %}</td>
+    <td>{% if o.status == 'waiting' %}{{ o.est|est }}{% elif o.status == 'ready' %}{{ _('Ready') }}{% elif o.status == 'delivered' %}{{ _('Delivered') }}{% else %}{{ _('Cancelled') }}{% endif %}</td>
+    <td style="white-space:nowrap;">
+        {% for st, label, cls in actions %}
+        <form method="post" action="{{ url_for('sales.order_status', order_id=o.id) }}" class="inline"
+              {% if st == 'cancelled' %}onsubmit="return confirm('{{ _('Cancel this order?') }}');"{% endif %}>
+            <input type="hidden" name="status" value="{{ st }}">
+            <button type="submit" class="btn btn-sm {{ cls }}">{{ label }}</button>
+        </form>
+        {% endfor %}
+    </td>
+</tr>
+{% endmacro %}
+{% block content %}
+<h2 style="margin-bottom:1rem;">{{ _('Egg sales') }}</h2>
+{% set active = 'queue' %}{% include "sales/_tabs.html" %}
+
+{% if not settings.enabled %}
+<div class="flash error">{{ _('Sales are turned off. Customers can\'t see your order page.') }} <a href="{{ url_for('sales.setup') }}">{{ _('Settings') }}</a></div>
+{% endif %}
+
+<div class="card">
+    <p style="margin-bottom:0.5rem;">
+    {% for p in pools %}<strong>{{ p.name }}:</strong> {{ ngettext('%(num)d egg in stock', '%(num)d eggs in stock', p.stock) }}{% if not loop.last %} · {% endif %}{% endfor %}
+    </p>
+    {% if not pools %}<p><a href="{{ url_for('sales.setup') }}">{{ _('Set up stock and products first.') }}</a></p>{% endif %}
+</div>
+
+{% for key, title in [('ready', _('Ready for delivery')), ('waiting', _('Waiting list')), ('done', _('Delivered and cancelled (last 30 days)'))] %}
+{% if groups[key] %}
+<div class="card">
+    <h3 style="margin-bottom:0.75rem;">{{ title }} ({{ groups[key]|length }})</h3>
+    <div style="overflow-x:auto;"><table>
+        <thead><tr><th>#</th><th>{{ _('Customer') }}</th><th>{{ _('Order') }}</th><th>{{ _('Delivery') }}</th><th>{{ _('Status') }}</th><th></th></tr></thead>
+        <tbody>
+        {% for o in groups[key] %}
+            {% if key == 'ready' %}
+                {{ order_row(o, [('delivered', _('Delivered'), 'btn-primary'), ('waiting', _('Back to queue'), ''), ('cancelled', _('Cancel'), 'btn-danger')]) }}
+            {% elif key == 'waiting' %}
+                {{ order_row(o, [('ready', _('Ready'), 'btn-primary'), ('delivered', _('Delivered'), ''), ('cancelled', _('Cancel'), 'btn-danger')]) }}
+            {% elif o.status == 'delivered' %}
+                {{ order_row(o, [('ready', _('Undo delivery'), '')]) }}
+            {% else %}
+                {{ order_row(o, []) }}
+            {% endif %}
+        {% endfor %}
+        </tbody>
+    </table></div>
+</div>
+{% endif %}
+{% endfor %}
+
+{% if pools %}
+<div class="card">
+    <h3 style="margin-bottom:0.75rem;">{{ _('Add order manually') }}</h3>
+    <form method="post" action="{{ url_for('sales.add_order') }}">
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Product') }}</label>
+                <select name="product_id">{% for p in pools %}{% for pr in p.products if pr.active %}<option value="{{ pr.id }}">{{ pr.name }}</option>{% endfor %}{% endfor %}</select></div>
+            <div class="form-group"><label>{{ _('Quantity (packs)') }}</label>
+                <input type="number" name="quantity" min="1" max="{{ max_packs }}" value="1" required></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Name') }}</label><input type="text" name="customer_name" maxlength="100" required></div>
+            <div class="form-group"><label>{{ _('Phone') }}</label><input type="tel" name="customer_phone" maxlength="30"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Email address') }}</label><input type="email" name="customer_email" maxlength="254"></div>
+            <div class="form-group"><label>{{ _('Delivery') }}</label>
+                <select name="delivery"><option value="pickup">{{ _('Pickup') }}</option><option value="meet">{{ _('Delivery at an agreed place') }}</option></select></div>
+        </div>
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="m_rp" name="returns_packaging"><label for="m_rp" style="font-weight:normal;">{{ _('Packaging returned') }}</label>
+        </div>
+        <div class="form-group"><label>{{ _('Private note') }}</label><input type="text" name="seller_note" maxlength="2000"></div>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Add') }}</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

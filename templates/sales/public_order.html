@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Eggs from %(seller)s', seller=seller.username) }} — RingLog{% endblock %}
+{% block canonical_path %}/egg/{{ seller.username }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom:0.75rem;">{{ _('Eggs from %(seller)s', seller=seller.username) }}</h2>
+    {% if settings.intro %}<p style="white-space:pre-line; margin-bottom:1rem;">{{ settings.intro }}</p>{% endif %}
+
+    {% if not pools %}
+    <p>{{ _('No eggs are for sale right now.') }}</p>
+    {% else %}
+    <table style="margin-bottom:1.5rem;">
+        <thead><tr><th>{{ _('Product') }}</th><th>{{ _('Price') }}</th><th>{{ _('With returned packaging') }}</th></tr></thead>
+        <tbody>
+        {% for p in pools %}{% for pr in p.products %}
+            <tr><td>{{ pr.name }}</td><td>{{ pr.price|kr }}</td><td>{{ pr.price_return|kr if pr.price_return is not none else '—' }}</td></tr>
+        {% endfor %}{% endfor %}
+        </tbody>
+    </table>
+    {% for p in pools %}
+    <p style="font-size:0.9rem; color:#555;">
+        <strong>{{ p.name }}:</strong>
+        {{ ngettext('%(num)d order in the queue', '%(num)d orders in the queue', p.queue_orders) }} ·
+        {{ _('estimated time for a new order: %(est)s', est=p.est_new|est) }}
+    </p>
+    {% endfor %}
+    {% endif %}
+</div>
+
+{% if pools %}
+<div class="card">
+    <h2 style="margin-bottom:1rem;">{{ _('Join the waiting list') }}</h2>
+    <form method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="product_id">{{ _('Product') }}</label>
+                <select id="product_id" name="product_id" required>
+                {% for p in pools %}{% for pr in p.products %}
+                    <option value="{{ pr.id }}" {{ 'selected' if form.get('product_id') == pr.id|string }}>{{ pr.name }} — {{ pr.price|kr }}</option>
+                {% endfor %}{% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="quantity">{{ _('Quantity (packs)') }}</label>
+                <input type="number" id="quantity" name="quantity" min="1" max="{{ max_packs }}" value="{{ form.get('quantity', 1) }}" required>
+            </div>
+        </div>
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="returns_packaging" name="returns_packaging" {{ 'checked' if form.get('returns_packaging') }}>
+            <label for="returns_packaging" style="font-weight:normal;">{{ _('I will return the packaging (lower price where offered)') }}</label>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="customer_name">{{ _('Name') }}</label>
+                <input type="text" id="customer_name" name="customer_name" maxlength="100" value="{{ form.get('customer_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="customer_email">{{ _('Email address') }}</label>
+                <input type="email" id="customer_email" name="customer_email" maxlength="254" value="{{ form.get('customer_email', '') }}" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="customer_phone">{{ _('Phone') }} <span style="font-weight:normal; color:#888;">({{ _('optional') }})</span></label>
+                <input type="tel" id="customer_phone" name="customer_phone" maxlength="30" value="{{ form.get('customer_phone', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="delivery">{{ _('Delivery') }}</label>
+                <select id="delivery" name="delivery">
+                    <option value="pickup">{{ _('Pickup') }}</option>
+                    <option value="meet" {{ 'selected' if form.get('delivery') == 'meet' }}>{{ _('Delivery at an agreed place') }}</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="delivery_note">{{ _('Where? (for delivery)') }}</label>
+            <input type="text" id="delivery_note" name="delivery_note" maxlength="500" value="{{ form.get('delivery_note', '') }}">
+        </div>
+        <div class="form-group">
+            <label for="customer_note">{{ _('Message to the seller') }} <span style="font-weight:normal; color:#888;">({{ _('optional') }})</span></label>
+            <textarea id="customer_note" name="customer_note" maxlength="2000">{{ form.get('customer_note', '') }}</textarea>
+        </div>
+        <div style="position:absolute; left:-10000px;" aria-hidden="true">
+            <label for="website">Website</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <p style="font-size:0.85rem; color:#666; margin-bottom:1rem;">
+            {{ _('We send you an email to confirm your order. Your details are only shared with the seller and are used to handle this order.') }}
+            <a href="{{ url_for('privacy') }}">{{ _('Privacy Policy') }}</a>
+        </p>
+        <button type="submit" class="btn btn-primary">{{ _('Join the waiting list') }}</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

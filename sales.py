@@ -1,0 +1,894 @@
+"""Egg sales: stock pools, products and a public waiting list.
+
+A *pool* is a stock of saleable eggs (e.g. duck eggs) fed by one or more flocks.
+*Products* are pack sizes sold from a pool. Customers join the waiting list on a
+public page (/egg/<username>) and confirm by email; the seller marks orders as
+ready (eggs are taken from stock), delivered or cancelled.
+"""
+
+import math
+import os
+import re
+import secrets
+from datetime import date, datetime, timedelta
+
+import pymysql
+from flask import Blueprint, render_template, request, redirect, url_for, g, flash, jsonify, abort
+from flask_babel import gettext as _, force_locale, format_date
+
+import app as core
+
+bp = Blueprint("sales", __name__)
+
+BASE_URL = os.environ.get("BASE_URL", "https://ringlog.no").rstrip("/")
+
+OPEN_STATUSES = ("waiting", "ready")
+MAX_PACKS = 20
+ORDERS_PER_IP_PER_HOUR = 5
+OPEN_ORDERS_PER_EMAIL = 3
+UNCONFIRMED_TTL_HOURS = 48
+RATE_DAYS = 14
+HISTORY_DAYS = 30
+
+# (from, to) pairs a seller may apply; customers may only cancel.
+TRANSITIONS = {
+    ("unconfirmed", "waiting"), ("unconfirmed", "cancelled"),
+    ("waiting", "ready"), ("waiting", "delivered"), ("waiting", "cancelled"),
+    ("ready", "waiting"), ("ready", "delivered"), ("ready", "cancelled"),
+    ("delivered", "ready"),
+}
+TAKES_STOCK = {("waiting", "ready"), ("waiting", "delivered")}
+RETURNS_STOCK = {("ready", "waiting"), ("ready", "cancelled")}
+
+
+class SalesError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------
+# Formatting helpers
+# ---------------------------------------------------------------------------
+
+def parse_kr(value):
+    """'45', '45,50' or '45.5' kroner -> øre (int), or None if blank/invalid."""
+    value = (value or "").strip().replace(" ", "").replace(",", ".")
+    if not value:
+        return None
+    try:
+        ore = round(float(value) * 100)
+    except ValueError:
+        return None
+    return ore if ore >= 0 else None
+
+
+def fmt_kr(ore):
+    if ore is None:
+        return ""
+    kr, rest = divmod(int(ore), 100)
+    return f"{kr} kr" if rest == 0 else f"{kr},{rest:02d} kr"
+
+
+def kr_input(ore):
+    """Øre -> value for a form field ('45' or '45,50')."""
+    return "" if ore is None else fmt_kr(ore)[:-3]
+
+
+@bp.app_template_filter("kr")
+def _kr_filter(ore):
+    return fmt_kr(ore)
+
+
+def fmt_est(d):
+    if d is None:
+        return _("unknown")
+    if d <= date.today():
+        return _("now")
+    return _("week %(week)d (about %(date)s)", week=d.isocalendar()[1], date=format_date(d, "d. MMM"))
+
+
+@bp.app_template_filter("est")
+def _est_filter(d):
+    return fmt_est(d)
+
+
+def public_url(username):
+    return f"{BASE_URL}/egg/{username}"
+
+
+def order_url(token):
+    return f"{BASE_URL}/egg/o/{token}"
+
+
+# ---------------------------------------------------------------------------
+# Data access
+# ---------------------------------------------------------------------------
+
+def settings_for(user_id):
+    row = core.get_db().execute("SELECT * FROM sales_settings WHERE user_id=?", (user_id,)).fetchone()
+    return row or {"user_id": user_id, "enabled": 0, "intro": None, "contact_info": None,
+                   "notify": 1, "vipps_allowed": 0}
+
+
+def save_settings(user_id, **fields):
+    s = dict(settings_for(user_id))
+    s.update(fields)
+    db = core.get_db()
+    db.execute(
+        """INSERT INTO sales_settings (user_id, enabled, intro, contact_info, notify)
+           VALUES (?,?,?,?,?)
+           ON DUPLICATE KEY UPDATE enabled=VALUES(enabled), intro=VALUES(intro),
+               contact_info=VALUES(contact_info), notify=VALUES(notify)""",
+        (user_id, 1 if s["enabled"] else 0, s["intro"] or None, s["contact_info"] or None,
+         1 if s["notify"] else 0)
+    )
+    db.commit()
+
+
+def pools_for(user_id, active_only=False):
+    """Pools with their products and linked flock ids."""
+    db = core.get_db()
+    pools = db.execute("SELECT * FROM sales_pools WHERE user_id=? ORDER BY id", (user_id,)).fetchall()
+    for p in pools:
+        p["flock_ids"] = [r["flock_id"] for r in db.execute(
+            "SELECT flock_id FROM sales_pool_flocks WHERE pool_id=?", (p["id"],)).fetchall()]
+        q = "SELECT * FROM sales_products WHERE pool_id=?"
+        if active_only:
+            q += " AND active=1"
+        p["products"] = db.execute(q + " ORDER BY pack_size, id", (p["id"],)).fetchall()
+    return pools
+
+
+def own_pool(pool_id, user_id, lock=False):
+    return core.get_db().execute(
+        "SELECT * FROM sales_pools WHERE id=? AND user_id=?" + (" FOR UPDATE" if lock else ""),
+        (pool_id, user_id)
+    ).fetchone()
+
+
+def own_product(product_id, user_id):
+    return core.get_db().execute(
+        """SELECT pr.* FROM sales_products pr JOIN sales_pools p ON p.id = pr.pool_id
+           WHERE pr.id=? AND p.user_id=?""",
+        (product_id, user_id)
+    ).fetchone()
+
+
+ORDER_SELECT = """
+    SELECT o.*, pr.name AS product_name, pr.pack_size, pr.pool_id, p.name AS pool_name
+    FROM sales_orders o
+    JOIN sales_products pr ON pr.id = o.product_id
+    JOIN sales_pools p ON p.id = pr.pool_id
+"""
+
+
+def own_order(order_id, user_id):
+    return core.get_db().execute(ORDER_SELECT + " WHERE o.id=? AND o.seller_id=?",
+                                 (order_id, user_id)).fetchone()
+
+
+def orders_for(seller_id):
+    """Open orders plus recently delivered/cancelled ones."""
+    return core.get_db().execute(
+        ORDER_SELECT + """
+        WHERE o.seller_id=? AND (o.status IN ('waiting','ready')
+              OR (o.status IN ('delivered','cancelled')
+                  AND COALESCE(o.delivered_at, o.cancelled_at) > NOW() - INTERVAL ? DAY))
+        ORDER BY o.queued_at, o.id""",
+        (seller_id, HISTORY_DAYS)
+    ).fetchall()
+
+
+def flocks_for_pools(user_id):
+    """Flocks a seller can link to a pool: own flocks and flocks shared with them."""
+    own = core.user_flocks(user_id)
+    shared = core.shared_flocks_for(user_id)
+    return [{"id": f["id"], "name": f["name"]} for f in own] + \
+           [{"id": f["id"], "name": f"{f['name']} ({f['username']})"} for f in shared]
+
+
+# ---------------------------------------------------------------------------
+# Production rate, stock suggestions and estimates
+# ---------------------------------------------------------------------------
+
+def daily_rate(pool):
+    """Saleable eggs per day: average of logged days in the last RATE_DAYS, per flock, summed."""
+    if not pool["flock_ids"]:
+        return 0.0
+    marks = ",".join("?" * len(pool["flock_ids"]))
+    rows = core.get_db().execute(
+        f"""SELECT flock_id, SUM(eggs_collected) AS eggs, COUNT(*) AS days
+            FROM flock_log
+            WHERE flock_id IN ({marks}) AND eggs_collected IS NOT NULL
+              AND log_date > CURDATE() - INTERVAL ? DAY
+            GROUP BY flock_id""",
+        (*pool["flock_ids"], RATE_DAYS)
+    ).fetchall()
+    per_day = sum(float(r["eggs"]) / r["days"] for r in rows if r["days"])
+    return per_day * pool["saleable_pct"] / 100
+
+
+def suggested_add(pool):
+    """Saleable share of eggs logged since the last stock addition (or the last 7 days)."""
+    if not pool["flock_ids"]:
+        return 0
+    db = core.get_db()
+    last = db.execute(
+        "SELECT MAX(created_at) AS t FROM sales_stock_log WHERE pool_id=? AND reason='add'",
+        (pool["id"],)
+    ).fetchone()["t"]
+    since = last.date() if last else date.today() - timedelta(days=7)
+    marks = ",".join("?" * len(pool["flock_ids"]))
+    eggs = db.execute(
+        f"""SELECT COALESCE(SUM(eggs_collected), 0) AS n FROM flock_log
+            WHERE flock_id IN ({marks}) AND log_date > ?""",
+        (*pool["flock_ids"], since)
+    ).fetchone()["n"]
+    return int(int(eggs) * pool["saleable_pct"] / 100)
+
+
+def queue_info(pools, orders):
+    """{order_id: {"position": n, "est": date|None}} for waiting orders, FIFO per pool."""
+    info = {}
+    today = date.today()
+    for p in pools:
+        rate = p.get("rate")
+        if rate is None:
+            rate = p["rate"] = daily_rate(p)
+        cumulative = 0
+        position = 0
+        for o in orders:
+            if o["pool_id"] != p["id"] or o["status"] != "waiting":
+                continue
+            position += 1
+            cumulative += o["eggs"]
+            shortfall = cumulative - max(p["stock"], 0)
+            if shortfall <= 0:
+                est = today
+            elif rate > 0:
+                est = today + timedelta(days=math.ceil(shortfall / rate))
+            else:
+                est = None
+            info[o["id"]] = {"position": position, "est": o["est_override"] or est}
+    return info
+
+
+def order_queue_info(order):
+    """Queue position and estimate for a single order (public status page)."""
+    pools = [p for p in pools_for(order["seller_id"]) if p["id"] == order["pool_id"]]
+    orders = core.get_db().execute(
+        ORDER_SELECT + " WHERE p.id=? AND o.status='waiting' ORDER BY o.queued_at, o.id",
+        (order["pool_id"],)
+    ).fetchall()
+    return queue_info(pools, orders).get(order["id"], {"position": None, "est": order["est_override"]})
+
+
+# ---------------------------------------------------------------------------
+# Stock and order changes
+# ---------------------------------------------------------------------------
+
+def _log_stock(pool_id, delta, reason, order_id=None):
+    db = core.get_db()
+    db.execute("UPDATE sales_pools SET stock = stock + ? WHERE id=?", (delta, pool_id))
+    db.execute("INSERT INTO sales_stock_log (pool_id, delta, reason, order_id) VALUES (?,?,?,?)",
+               (pool_id, delta, reason, order_id))
+
+
+def adjust_stock(pool_id, user_id, delta=None, set_to=None):
+    pool = own_pool(pool_id, user_id, lock=True)
+    if not pool:
+        raise SalesError(_("Not found."))
+    if set_to is not None:
+        delta, reason = set_to - pool["stock"], "adjust"
+    else:
+        reason = "add" if delta > 0 else "adjust"
+    if delta:
+        _log_stock(pool_id, delta, reason)
+    core.get_db().commit()
+
+
+def create_order(seller_id, product, quantity, returns_packaging, name, email, phone,
+                 delivery, delivery_note, customer_note, source, lang, ip=None, seller_note=None):
+    status = "unconfirmed" if source == "web" else "waiting"
+    returns_packaging = bool(returns_packaging) and product["price_return"] is not None
+    unit_price = product["price_return"] if returns_packaging else product["price"]
+    token = secrets.token_urlsafe(32)
+    db = core.get_db()
+    db.execute(
+        """INSERT INTO sales_orders
+           (seller_id, product_id, quantity, eggs, returns_packaging, unit_price,
+            customer_name, customer_email, customer_phone, delivery, delivery_note,
+            customer_note, seller_note, status, token, lang, source, ip, queued_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, IF(?='waiting', NOW(), NULL))""",
+        (seller_id, product["id"], quantity, quantity * product["pack_size"],
+         1 if returns_packaging else 0, unit_price, name, email or None, phone or None,
+         delivery, delivery_note or None, customer_note or None, seller_note or None,
+         status, token, lang, source, ip, status)
+    )
+    order_id = db.execute("SELECT LAST_INSERT_ID() AS id").fetchone()["id"]
+    db.commit()
+    return own_order(order_id, seller_id)
+
+
+def change_status(order, new, by_customer=False):
+    """Apply a status change, moving stock as needed, and send notification emails."""
+    old = order["status"]
+    if old == new:
+        return order
+    if (old, new) not in TRANSITIONS or (by_customer and new != "cancelled"):
+        raise SalesError(_("That status change isn't possible."))
+    db = core.get_db()
+    pool = db.execute("SELECT * FROM sales_pools WHERE id=? FOR UPDATE", (order["pool_id"],)).fetchone()
+    current = db.execute("SELECT status FROM sales_orders WHERE id=? FOR UPDATE", (order["id"],)).fetchone()
+    if current["status"] != old:  # changed by someone else meanwhile (e.g. double click)
+        db.commit()
+        raise SalesError(_("The order was changed in the meantime. Reload and try again."))
+    if (old, new) in TAKES_STOCK:
+        if pool["stock"] < order["eggs"]:
+            db.commit()
+            raise SalesError(_("Not enough eggs in stock: %(eggs)d needed, %(stock)d available.",
+                               eggs=order["eggs"], stock=pool["stock"]))
+        _log_stock(pool["id"], -order["eggs"], "ready", order["id"])
+    elif (old, new) in RETURNS_STOCK:
+        _log_stock(pool["id"], order["eggs"], "unready", order["id"])
+
+    sets = ["status=?"]
+    if new == "waiting" and old == "unconfirmed":
+        sets.append("queued_at=NOW()")
+    if new == "ready":
+        sets += ["ready_at=NOW()", "delivered_at=NULL"]
+    if new == "delivered":
+        sets.append("delivered_at=NOW()")
+        if old == "waiting":
+            sets.append("ready_at=NOW()")
+    if new == "cancelled":
+        sets.append("cancelled_at=NOW()")
+    db.execute(f"UPDATE sales_orders SET {', '.join(sets)} WHERE id=?", (new, order["id"]))
+    db.commit()
+
+    updated = own_order(order["id"], order["seller_id"])
+    _notify(updated, old, new, by_customer)
+    return updated
+
+
+def set_returns_packaging(order, returns):
+    product = core.get_db().execute("SELECT * FROM sales_products WHERE id=?",
+                                    (order["product_id"],)).fetchone()
+    returns = bool(returns) and product["price_return"] is not None
+    price = product["price_return"] if returns else product["price"]
+    core.get_db().execute("UPDATE sales_orders SET returns_packaging=?, unit_price=? WHERE id=?",
+                          (1 if returns else 0, price, order["id"]))
+
+
+def purge_unconfirmed():
+    db = core.get_db()
+    db.execute("DELETE FROM sales_orders WHERE status='unconfirmed' AND created_at < NOW() - INTERVAL ? HOUR",
+               (UNCONFIRMED_TTL_HOURS,))
+    db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Email
+# ---------------------------------------------------------------------------
+
+def _send(to, subject, body):
+    if not to:
+        return
+    try:
+        core.send_email(to=to, subject=subject, body=body)
+    except Exception as e:  # never let a mail failure break an order change
+        core.app.logger.warning("sales email to %s failed: %s", to, e)
+
+
+def _order_summary(o):
+    lines = [
+        f"{o['quantity']} × {o['product_name']} — {fmt_kr(o['quantity'] * o['unit_price'])}",
+    ]
+    if o["returns_packaging"]:
+        lines.append(_("Packaging will be returned."))
+    lines.append(_("Delivery: %(how)s", how=delivery_label(o["delivery"])) +
+                 (f" ({o['delivery_note']})" if o["delivery_note"] else ""))
+    return "\n".join(lines)
+
+
+def delivery_label(value):
+    return _("pickup") if value == "pickup" else _("delivery at an agreed place")
+
+
+def _seller(o):
+    return core.get_db().execute("SELECT id, username, email, lang FROM users WHERE id=?",
+                                 (o["seller_id"],)).fetchone()
+
+
+def send_confirmation(o):
+    seller = _seller(o)
+    with force_locale(o["lang"]):
+        _send(o["customer_email"],
+              _("Confirm your egg order from %(seller)s", seller=seller["username"]),
+              _("Hi %(name)s,\n\nPlease confirm your place on the waiting list by opening this link:\n\n"
+                "%(url)s/confirm\n\n%(summary)s\n\n"
+                "If you didn't place this order, you can ignore this email; it will be deleted in 48 hours.\n\n"
+                "— RingLog",
+                name=o["customer_name"], url=order_url(o["token"]), summary=_order_summary(o)))
+
+
+def _notify(o, old, new, by_customer):
+    seller = _seller(o)
+    settings = settings_for(seller["id"])
+    if new == "waiting" and old == "unconfirmed" and settings["notify"]:
+        with force_locale(seller["lang"] or "en"):
+            _send(seller["email"], _("New egg order from %(name)s", name=o["customer_name"]),
+                  _("%(name)s joined your waiting list.\n\n%(summary)s\n\n%(url)s",
+                    name=o["customer_name"], summary=_order_summary(o), url=f"{BASE_URL}/sales"))
+    if new == "cancelled" and by_customer and settings["notify"]:
+        with force_locale(seller["lang"] or "en"):
+            _send(seller["email"], _("Egg order cancelled by %(name)s", name=o["customer_name"]),
+                  _("%(name)s cancelled their order.\n\n%(summary)s",
+                    name=o["customer_name"], summary=_order_summary(o)))
+    if o["source"] != "web":
+        return
+    with force_locale(o["lang"]):
+        if new == "ready" and old == "waiting":
+            contact = settings["contact_info"] or ""
+            _send(o["customer_email"], _("Your eggs from %(seller)s are ready", seller=seller["username"]),
+                  _("Hi %(name)s,\n\nYour eggs are ready.\n\n%(summary)s\n\n%(contact)s\n\n"
+                    "Order status: %(url)s\n\n— RingLog",
+                    name=o["customer_name"], summary=_order_summary(o), contact=contact,
+                    url=order_url(o["token"])))
+        if new == "cancelled" and not by_customer and old != "unconfirmed":
+            _send(o["customer_email"], _("Your egg order from %(seller)s was cancelled", seller=seller["username"]),
+                  _("Hi %(name)s,\n\n%(seller)s has cancelled your order.\n\n%(summary)s\n\n— RingLog",
+                    name=o["customer_name"], seller=seller["username"], summary=_order_summary(o)))
+
+
+# ---------------------------------------------------------------------------
+# Shared form parsing
+# ---------------------------------------------------------------------------
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _clean(value, maxlen):
+    return (value or "").strip()[:maxlen]
+
+
+def parse_order_fields(src, seller_id, require_email):
+    """Validate order fields from a form or JSON dict. Returns (product, fields) or raises SalesError."""
+    try:
+        product_id = int(src.get("product_id") or 0)
+        quantity = int(src.get("quantity") or 0)
+    except (TypeError, ValueError):
+        raise SalesError(_("Choose a product and quantity."))
+    product = own_product(product_id, seller_id)
+    if not product or not product["active"]:
+        raise SalesError(_("Choose a product and quantity."))
+    if not 1 <= quantity <= MAX_PACKS:
+        raise SalesError(_("Quantity must be between 1 and %(max)d.", max=MAX_PACKS))
+    name = _clean(src.get("customer_name"), 100)
+    email = _clean(src.get("customer_email"), 254)
+    phone = _clean(src.get("customer_phone"), 30)
+    if not name:
+        raise SalesError(_("Name is required."))
+    if (require_email or email) and not EMAIL_RE.match(email):
+        raise SalesError(_("Enter a valid email address."))
+    delivery = "meet" if src.get("delivery") == "meet" else "pickup"
+    returns = src.get("returns_packaging") in (True, "1", "on", "true", 1)
+    return product, dict(
+        quantity=quantity, returns_packaging=returns, name=name, email=email, phone=phone,
+        delivery=delivery, delivery_note=_clean(src.get("delivery_note"), 500),
+        customer_note=_clean(src.get("customer_note"), 2000),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Public pages
+# ---------------------------------------------------------------------------
+
+def _public_seller(username):
+    seller = core.get_db().execute("SELECT id, username FROM users WHERE username=?", (username,)).fetchone()
+    if not seller or not settings_for(seller["id"])["enabled"]:
+        abort(404)
+    return seller
+
+
+@bp.route("/egg/<username>", methods=["GET", "POST"])
+def public_order(username):
+    seller = _public_seller(username)
+    settings = settings_for(seller["id"])
+    pools = [p for p in pools_for(seller["id"], active_only=True) if p["products"]]
+    form = request.form if request.method == "POST" else {}
+
+    if request.method == "POST":
+        if form.get("website"):  # honeypot: humans never see this field
+            return redirect(url_for("sales.public_order", username=seller["username"]))
+        db = core.get_db()
+        ip = core._client_ip()
+        purge_unconfirmed()
+        recent = db.execute(
+            "SELECT COUNT(*) AS n FROM sales_orders WHERE ip=? AND created_at > NOW() - INTERVAL 1 HOUR",
+            (ip,)).fetchone()["n"]
+        try:
+            if recent >= ORDERS_PER_IP_PER_HOUR:
+                raise SalesError(_("Too many orders from your network. Please try again later."))
+            product, f = parse_order_fields(form, seller["id"], require_email=True)
+            open_orders = db.execute(
+                """SELECT COUNT(*) AS n FROM sales_orders
+                   WHERE seller_id=? AND customer_email=? AND status IN ('unconfirmed','waiting','ready')""",
+                (seller["id"], f["email"])).fetchone()["n"]
+            if open_orders >= OPEN_ORDERS_PER_EMAIL:
+                raise SalesError(_("You already have %(n)d open orders with this seller.", n=open_orders))
+            from flask_babel import get_locale
+            order = create_order(seller["id"], product, f["quantity"], f["returns_packaging"],
+                                 f["name"], f["email"], f["phone"], f["delivery"], f["delivery_note"],
+                                 f["customer_note"], "web", str(get_locale()), ip=ip)
+            send_confirmation(order)
+            return render_template("sales/public_sent.html", seller=seller, email=f["email"])
+        except SalesError as e:
+            flash(str(e), "error")
+
+    waiting = {r["pool_id"]: r for r in core.get_db().execute(
+        """SELECT pr.pool_id, COUNT(*) AS orders, SUM(o.eggs) AS eggs
+           FROM sales_orders o JOIN sales_products pr ON pr.id=o.product_id
+           WHERE o.seller_id=? AND o.status='waiting' GROUP BY pr.pool_id""",
+        (seller["id"],)).fetchall()}
+    for p in pools:
+        w = waiting.get(p["id"])
+        p["queue_orders"] = w["orders"] if w else 0
+        rate = daily_rate(p)
+        # estimate for a new order of the smallest pack
+        shortfall = (int(w["eggs"]) if w else 0) + p["products"][0]["pack_size"] - max(p["stock"], 0)
+        p["est_new"] = date.today() if shortfall <= 0 else (
+            date.today() + timedelta(days=math.ceil(shortfall / rate)) if rate > 0 else None)
+    return render_template("sales/public_order.html", seller=seller, settings=settings,
+                           pools=pools, form=form, max_packs=MAX_PACKS)
+
+
+def _order_by_token(token):
+    o = core.get_db().execute(ORDER_SELECT + " WHERE o.token=?", (token,)).fetchone()
+    if not o:
+        abort(404)
+    return o
+
+
+@bp.route("/egg/o/<token>")
+def public_status(token):
+    o = _order_by_token(token)
+    seller = _seller(o)
+    q = order_queue_info(o) if o["status"] == "waiting" else {}
+    contact = settings_for(seller["id"])["contact_info"] if o["status"] == "ready" else None
+    return render_template("sales/public_status.html", o=o, seller=seller, q=q, contact=contact)
+
+
+@bp.route("/egg/o/<token>/confirm")
+def public_confirm(token):
+    o = _order_by_token(token)
+    if o["status"] == "unconfirmed":
+        change_status(o, "waiting")
+        flash(_("Thanks! You're on the waiting list."), "success")
+    return redirect(url_for("sales.public_status", token=token))
+
+
+@bp.route("/egg/o/<token>/cancel", methods=["POST"])
+def public_cancel(token):
+    o = _order_by_token(token)
+    if o["status"] in ("unconfirmed", "waiting", "ready"):
+        change_status(o, "cancelled", by_customer=True)
+        flash(_("Your order has been cancelled."), "success")
+    return redirect(url_for("sales.public_status", token=token))
+
+
+# ---------------------------------------------------------------------------
+# Seller web pages
+# ---------------------------------------------------------------------------
+
+@bp.app_context_processor
+def _inject_sales():
+    enabled = False
+    if getattr(g, "user", None):
+        row = core.get_db().execute("SELECT enabled FROM sales_settings WHERE user_id=?",
+                                    (g.user["id"],)).fetchone()
+        enabled = bool(row and row["enabled"])
+    return {"sales_enabled": enabled}
+
+
+def _group_orders(orders, info):
+    for o in orders:
+        o.update(info.get(o["id"], {}))
+    return {
+        "ready":   [o for o in orders if o["status"] == "ready"],
+        "waiting": [o for o in orders if o["status"] == "waiting"],
+        "done":    sorted([o for o in orders if o["status"] in ("delivered", "cancelled")],
+                          key=lambda o: o["delivered_at"] or o["cancelled_at"], reverse=True),
+    }
+
+
+@bp.route("/sales")
+@core.login_required
+def queue():
+    uid = g.user["id"]
+    pools = pools_for(uid)
+    orders = orders_for(uid)
+    groups = _group_orders(orders, queue_info(pools, orders))
+    return render_template("sales/queue.html", settings=settings_for(uid), pools=pools,
+                           groups=groups, public_url=public_url(g.user["username"]),
+                           max_packs=MAX_PACKS)
+
+
+@bp.route("/sales/order", methods=["POST"])
+@core.login_required
+def add_order():
+    from flask_babel import get_locale
+    try:
+        product, f = parse_order_fields(request.form, g.user["id"], require_email=False)
+        create_order(g.user["id"], product, f["quantity"], f["returns_packaging"], f["name"],
+                     f["email"], f["phone"], f["delivery"], f["delivery_note"], f["customer_note"],
+                     "manual", str(get_locale()), seller_note=_clean(request.form.get("seller_note"), 2000))
+        flash(_("Order added to the waiting list."), "success")
+    except SalesError as e:
+        flash(str(e), "error")
+    return redirect(url_for("sales.queue"))
+
+
+@bp.route("/sales/order/<int:order_id>/status", methods=["POST"])
+@core.login_required
+def order_status(order_id):
+    o = own_order(order_id, g.user["id"]) or abort(404)
+    try:
+        if "returns_packaging" in request.form:
+            set_returns_packaging(o, request.form.get("returns_packaging") == "1")
+            o = own_order(order_id, g.user["id"])
+        change_status(o, request.form.get("status", ""))
+    except SalesError as e:
+        flash(str(e), "error")
+    return redirect(request.form.get("next") or url_for("sales.queue"))
+
+
+@bp.route("/sales/order/<int:order_id>", methods=["GET", "POST"])
+@core.login_required
+def order_edit(order_id):
+    o = own_order(order_id, g.user["id"]) or abort(404)
+    if request.method == "POST":
+        est = request.form.get("est_override") or None
+        try:
+            est = date.fromisoformat(est) if est else None
+        except ValueError:
+            est = None
+        db = core.get_db()
+        db.execute(
+            """UPDATE sales_orders SET est_override=?, seller_note=?, customer_name=?,
+                      customer_email=?, customer_phone=?, delivery_note=? WHERE id=?""",
+            (est, _clean(request.form.get("seller_note"), 2000) or None,
+             _clean(request.form.get("customer_name"), 100) or o["customer_name"],
+             _clean(request.form.get("customer_email"), 254) or None,
+             _clean(request.form.get("customer_phone"), 30) or None,
+             _clean(request.form.get("delivery_note"), 500) or None, order_id))
+        set_returns_packaging(o, request.form.get("returns_packaging") == "on")
+        db.commit()
+        flash(_("Order updated."), "success")
+        return redirect(url_for("sales.queue"))
+    return render_template("sales/order_edit.html", o=o)
+
+
+@bp.route("/sales/setup", methods=["GET", "POST"])
+@core.login_required
+def setup():
+    uid = g.user["id"]
+    db = core.get_db()
+    if request.method == "POST":
+        action = request.form.get("action")
+        f = request.form
+        try:
+            if action == "settings":
+                save_settings(uid, enabled=bool(f.get("enabled")), intro=_clean(f.get("intro"), 5000),
+                              contact_info=_clean(f.get("contact_info"), 2000), notify=bool(f.get("notify")))
+                flash(_("Settings saved."), "success")
+            elif action == "add_pool":
+                name = _clean(f.get("name"), 100)
+                if not name:
+                    raise SalesError(_("Name is required."))
+                db.execute("INSERT INTO sales_pools (user_id, name) VALUES (?,?)", (uid, name))
+                db.commit()
+            elif action == "update_pool":
+                pool = own_pool(int(f.get("pool_id", 0)), uid) or abort(404)
+                pct = max(0, min(100, int(f.get("saleable_pct") or 100)))
+                db.execute("UPDATE sales_pools SET name=?, saleable_pct=? WHERE id=?",
+                           (_clean(f.get("name"), 100) or pool["name"], pct, pool["id"]))
+                allowed = {fl["id"] for fl in flocks_for_pools(uid)}
+                db.execute("DELETE FROM sales_pool_flocks WHERE pool_id=?", (pool["id"],))
+                for fid in f.getlist("flock_ids"):
+                    if fid.isdigit() and int(fid) in allowed:
+                        db.execute("INSERT INTO sales_pool_flocks (pool_id, flock_id) VALUES (?,?)",
+                                   (pool["id"], int(fid)))
+                db.commit()
+                flash(_("Saved."), "success")
+            elif action == "stock":
+                pool_id = int(f.get("pool_id", 0))
+                if f.get("set_to", "").strip():
+                    adjust_stock(pool_id, uid, set_to=int(f["set_to"]))
+                else:
+                    adjust_stock(pool_id, uid, delta=int(f.get("delta") or 0))
+                flash(_("Stock updated."), "success")
+            elif action == "delete_pool":
+                pool = own_pool(int(f.get("pool_id", 0)), uid) or abort(404)
+                try:
+                    db.execute("DELETE FROM sales_pools WHERE id=?", (pool["id"],))
+                    db.commit()
+                except pymysql.IntegrityError:
+                    raise SalesError(_("This stock has orders and can't be deleted. Deactivate its products instead."))
+            elif action in ("add_product", "update_product"):
+                price, price_return = parse_kr(f.get("price")), parse_kr(f.get("price_return"))
+                pack = int(f.get("pack_size") or 0)
+                name = _clean(f.get("name"), 100)
+                if not name or pack < 1 or price is None:
+                    raise SalesError(_("Name, pack size and price are required."))
+                if action == "add_product":
+                    pool = own_pool(int(f.get("pool_id", 0)), uid) or abort(404)
+                    db.execute("""INSERT INTO sales_products (pool_id, name, pack_size, price, price_return)
+                                  VALUES (?,?,?,?,?)""", (pool["id"], name, pack, price, price_return))
+                else:
+                    prod = own_product(int(f.get("product_id", 0)), uid) or abort(404)
+                    db.execute("""UPDATE sales_products SET name=?, pack_size=?, price=?, price_return=?, active=?
+                                  WHERE id=?""",
+                               (name, pack, price, price_return, 1 if f.get("active") else 0, prod["id"]))
+                db.commit()
+                flash(_("Saved."), "success")
+            elif action == "delete_product":
+                prod = own_product(int(f.get("product_id", 0)), uid) or abort(404)
+                try:
+                    db.execute("DELETE FROM sales_products WHERE id=?", (prod["id"],))
+                    db.commit()
+                except pymysql.IntegrityError:
+                    raise SalesError(_("This product has orders and can't be deleted. Deactivate it instead."))
+        except (ValueError, TypeError):
+            flash(_("Invalid number."), "error")
+        except SalesError as e:
+            flash(str(e), "error")
+        return redirect(url_for("sales.setup"))
+
+    pools = pools_for(uid)
+    for p in pools:
+        p["rate"] = daily_rate(p)
+        p["suggested"] = suggested_add(p)
+    return render_template("sales/setup.html", settings=settings_for(uid), pools=pools,
+                           flocks=flocks_for_pools(uid), public_url=public_url(g.user["username"]),
+                           kr_input=kr_input)
+
+
+# ---------------------------------------------------------------------------
+# JSON API (Android)
+# ---------------------------------------------------------------------------
+
+def _iso(v):
+    return v.isoformat() if v else None
+
+
+def _order_json(o):
+    return {
+        "id": o["id"], "status": o["status"], "source": o["source"],
+        "product_id": o["product_id"], "product_name": o["product_name"],
+        "pool_id": o["pool_id"], "pool_name": o["pool_name"],
+        "quantity": o["quantity"], "eggs": o["eggs"],
+        "returns_packaging": bool(o["returns_packaging"]),
+        "amount": o["quantity"] * o["unit_price"],
+        "customer_name": o["customer_name"], "customer_email": o["customer_email"],
+        "customer_phone": o["customer_phone"], "delivery": o["delivery"],
+        "delivery_note": o["delivery_note"], "customer_note": o["customer_note"],
+        "seller_note": o["seller_note"],
+        "created_at": _iso(o["created_at"]), "queued_at": _iso(o["queued_at"]),
+        "ready_at": _iso(o["ready_at"]), "delivered_at": _iso(o["delivered_at"]),
+        "cancelled_at": _iso(o["cancelled_at"]),
+        "position": o.get("position"), "est_date": _iso(o.get("est")),
+        "est_override": _iso(o["est_override"]),
+    }
+
+
+def _api_error(e, code=400):
+    return jsonify({"error": str(e)}), code
+
+
+@bp.route("/api/v1/sales")
+@core.api_login_required
+def api_sales():
+    uid = g.user["id"]
+    s = settings_for(uid)
+    pools = pools_for(uid)
+    orders = orders_for(uid)
+    info = queue_info(pools, orders)
+    for o in orders:
+        o.update(info.get(o["id"], {}))
+    return jsonify({
+        "settings": {"enabled": bool(s["enabled"]), "intro": s["intro"] or "",
+                     "contact_info": s["contact_info"] or "", "notify": bool(s["notify"])},
+        "public_url": public_url(g.user["username"]),
+        "pools": [{
+            "id": p["id"], "name": p["name"], "stock": p["stock"], "saleable_pct": p["saleable_pct"],
+            "rate": round(p["rate"], 1), "suggested_add": suggested_add(p),
+            "products": [{"id": pr["id"], "name": pr["name"], "pack_size": pr["pack_size"],
+                          "price": pr["price"], "price_return": pr["price_return"],
+                          "active": bool(pr["active"])} for pr in p["products"]],
+        } for p in pools],
+        "orders": [_order_json(o) for o in orders],
+    })
+
+
+@bp.route("/api/v1/sales/settings", methods=["PUT"])
+@core.api_login_required
+def api_sales_settings():
+    f = request.get_json(silent=True) or {}
+    cur = settings_for(g.user["id"])
+    save_settings(g.user["id"],
+                  enabled=bool(f.get("enabled", cur["enabled"])),
+                  intro=_clean(f.get("intro", cur["intro"]), 5000),
+                  contact_info=_clean(f.get("contact_info", cur["contact_info"]), 2000),
+                  notify=bool(f.get("notify", cur["notify"])))
+    return jsonify({"ok": True})
+
+
+@bp.route("/api/v1/sales/pools/<int:pool_id>/stock", methods=["POST"])
+@core.api_login_required
+def api_stock(pool_id):
+    f = request.get_json(silent=True) or {}
+    try:
+        if f.get("set") is not None:
+            adjust_stock(pool_id, g.user["id"], set_to=int(f["set"]))
+        else:
+            adjust_stock(pool_id, g.user["id"], delta=int(f.get("delta") or 0))
+    except (TypeError, ValueError):
+        return _api_error(_("Invalid number."))
+    except SalesError as e:
+        return _api_error(e, 404)
+    return jsonify({"ok": True})
+
+
+@bp.route("/api/v1/sales/orders", methods=["POST"])
+@core.api_login_required
+def api_add_order():
+    f = request.get_json(silent=True) or {}
+    try:
+        product, p = parse_order_fields(f, g.user["id"], require_email=False)
+    except SalesError as e:
+        return _api_error(e)
+    o = create_order(g.user["id"], product, p["quantity"], p["returns_packaging"], p["name"],
+                     p["email"], p["phone"], p["delivery"], p["delivery_note"], p["customer_note"],
+                     "manual", g.user.get("lang") or "nb", seller_note=_clean(f.get("seller_note"), 2000))
+    return jsonify(_order_json(o)), 201
+
+
+@bp.route("/api/v1/sales/orders/<int:order_id>/status", methods=["POST"])
+@core.api_login_required
+def api_order_status(order_id):
+    o = own_order(order_id, g.user["id"])
+    if not o:
+        return _api_error(_("Not found."), 404)
+    f = request.get_json(silent=True) or {}
+    try:
+        if f.get("returns_packaging") is not None:
+            set_returns_packaging(o, bool(f["returns_packaging"]))
+            core.get_db().commit()
+            o = own_order(order_id, g.user["id"])
+        o = change_status(o, f.get("status", ""))
+    except SalesError as e:
+        return _api_error(e, 409)
+    return jsonify(_order_json(o))
+
+
+@bp.route("/api/v1/sales/orders/<int:order_id>", methods=["PATCH"])
+@core.api_login_required
+def api_order_patch(order_id):
+    o = own_order(order_id, g.user["id"])
+    if not o:
+        return _api_error(_("Not found."), 404)
+    f = request.get_json(silent=True) or {}
+    db = core.get_db()
+    if "est_override" in f:
+        try:
+            est = date.fromisoformat(f["est_override"]) if f["est_override"] else None
+        except (TypeError, ValueError):
+            return _api_error(_("Invalid date."))
+        db.execute("UPDATE sales_orders SET est_override=? WHERE id=?", (est, order_id))
+    if "seller_note" in f:
+        db.execute("UPDATE sales_orders SET seller_note=? WHERE id=?",
+                   (_clean(f["seller_note"], 2000) or None, order_id))
+    if "returns_packaging" in f:
+        set_returns_packaging(o, bool(f["returns_packaging"]))
+    db.commit()
+    return jsonify(_order_json(own_order(order_id, g.user["id"])))

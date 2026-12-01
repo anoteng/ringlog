@@ -162,3 +162,97 @@ data class ShareRequest(val username: String, val can_edit: Boolean)
 
 data class OkResponse(val ok: Boolean, val error: String? = null)
 data class ErrorResponse(val error: String)
+
+// --- Egg sales ---
+
+data class SalesSettings(
+    val enabled: Boolean,
+    val intro: String,
+    val contact_info: String,
+    val notify: Boolean,
+)
+
+data class SalesProduct(
+    val id: Int,
+    val name: String,
+    val pack_size: Int,
+    val price: Int,              // øre
+    val price_return: Int?,      // øre; null = no discount for returned packaging
+    val active: Boolean,
+)
+
+data class SalesPool(
+    val id: Int,
+    val name: String,
+    val stock: Int,
+    val saleable_pct: Int,
+    val rate: Double,
+    val suggested_add: Int,
+    val products: List<SalesProduct>,
+)
+
+data class SalesOrder(
+    val id: Int,
+    val status: String,          // waiting, ready, delivered, cancelled
+    val source: String,          // web, manual
+    val product_id: Int,
+    val product_name: String,
+    val pool_id: Int,
+    val pool_name: String,
+    val quantity: Int,
+    val eggs: Int,
+    val returns_packaging: Boolean,
+    val amount: Int,             // øre
+    val customer_name: String,
+    val customer_email: String?,
+    val customer_phone: String?,
+    val delivery: String,        // pickup, meet
+    val delivery_note: String?,
+    val customer_note: String?,
+    val seller_note: String?,
+    val created_at: String?,
+    val queued_at: String?,
+    val ready_at: String?,
+    val delivered_at: String?,
+    val cancelled_at: String?,
+    val position: Int?,
+    val est_date: String?,
+    val est_override: String?,
+)
+
+data class SalesResponse(
+    val settings: SalesSettings,
+    val public_url: String,
+    val pools: List<SalesPool>,
+    val orders: List<SalesOrder>,
+)
+
+data class SalesSettingsRequest(
+    val enabled: Boolean? = null,
+    val intro: String? = null,
+    val contact_info: String? = null,
+    val notify: Boolean? = null,
+)
+
+data class StockRequest(val delta: Int? = null, val set: Int? = null)
+
+data class NewOrderRequest(
+    val product_id: Int,
+    val quantity: Int,
+    val returns_packaging: Boolean,
+    val customer_name: String,
+    val customer_phone: String?,
+    val customer_email: String?,
+    val delivery: String,
+    val delivery_note: String?,
+    val seller_note: String?,
+)
+
+data class OrderStatusRequest(val status: String, val returns_packaging: Boolean? = null)
+
+/** est_override: "" clears it, null leaves it unchanged. */
+data class OrderPatchRequest(
+    val est_override: String? = null,
+    val seller_note: String? = null,
+    val returns_packaging: Boolean? = null,
+)

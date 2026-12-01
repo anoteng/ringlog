@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom:1rem;">{{ _('Your egg order from %(seller)s', seller=seller.username) }}</h2>
+    <dl class="detail-grid" style="margin-bottom:1rem;">
+        <dt>{{ _('Status') }}</dt>
+        <dd>
+            {% if o.status == 'unconfirmed' %}{{ _('Not confirmed yet — open the link in the email we sent you.') }}
+            {% elif o.status == 'waiting' %}{{ _('On the waiting list') }}
+            {% elif o.status == 'ready' %}<strong>{{ _('Ready!') }}</strong>
+            {% elif o.status == 'delivered' %}{{ _('Delivered') }}
+            {% else %}{{ _('Cancelled') }}{% endif %}
+        </dd>
+        {% if o.status == 'waiting' and q.position %}
+        <dt>{{ _('Place in queue') }}</dt><dd>{{ q.position }}</dd>
+        <dt>{{ _('Estimated') }}</dt><dd>{{ q.est|est }}</dd>
+        {% endif %}
+        <dt>{{ _('Order') }}</dt><dd>{{ o.quantity }} × {{ o.product_name }} — {{ (o.quantity * o.unit_price)|kr }}</dd>
+        {% if o.returns_packaging %}<dt></dt><dd>{{ _('Packaging will be returned.') }}</dd>{% endif %}
+        <dt>{{ _('Delivery') }}</dt>
+        <dd>{{ _('Pickup') if o.delivery == 'pickup' else _('Delivery at an agreed place') }}{% if o.delivery_note %} ({{ o.delivery_note }}){% endif %}</dd>
+    </dl>
+    {% if contact %}<p style="white-space:pre-line; margin-bottom:1rem;">{{ contact }}</p>{% endif %}
+    {% if o.status in ('unconfirmed', 'waiting', 'ready') %}
+    <form method="post" action="{{ url_for('sales.public_cancel', token=o.token) }}"
+          onsubmit="return confirm('{{ _('Cancel this order?') }}');">
+        <button type="submit" class="btn btn-danger btn-sm">{{ _('Cancel order') }}</button>
+    </form>
+    {% endif %}
+    <p style="margin-top:1rem; font-size:0.85rem; color:#888;">{{ _('Keep this link to check your order later.') }}</p>
+</div>
+{% endblock %}

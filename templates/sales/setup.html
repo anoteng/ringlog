@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-bottom:1rem;">{{ _('Egg sales') }}</h2>
+{% set active = 'setup' %}{% include "sales/_tabs.html" %}
+
+<div class="card">
+    <h3 style="margin-bottom:0.75rem;">{{ _('Settings') }}</h3>
+    <form method="post">
+        <input type="hidden" name="action" value="settings">
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="enabled" name="enabled" {{ 'checked' if settings.enabled }}>
+            <label for="enabled">{{ _('Sell eggs (show the public order page)') }}</label>
+        </div>
+        <p style="font-size:0.9rem; margin-bottom:1rem;">{{ _('Public order page') }}: <a href="{{ public_url }}" target="_blank">{{ public_url }}</a></p>
+        <div class="form-group"><label>{{ _('Text on the order page') }}</label>
+            <textarea name="intro" maxlength="5000" placeholder="{{ _('E.g. where you are, pickup times, payment') }}">{{ settings.intro or '' }}</textarea></div>
+        <div class="form-group"><label>{{ _('Contact info for customers') }}</label>
+            <textarea name="contact_info" maxlength="2000" placeholder="{{ _('Sent to the customer when the eggs are ready, e.g. phone number and pickup address') }}">{{ settings.contact_info or '' }}</textarea></div>
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="notify" name="notify" {{ 'checked' if settings.notify }}>
+            <label for="notify" style="font-weight:normal;">{{ _('Email me when someone joins or leaves the waiting list') }}</label>
+        </div>
+        {% if not current_user.email %}<p style="font-size:0.85rem; color:#c0392b; margin-bottom:1rem;">{{ _('Add an email address in Settings to get notifications.') }}</p>{% endif %}
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Save') }}</button>
+    </form>
+</div>
+
+{% for p in pools %}
+<div class="card">
+    <h3 style="margin-bottom:0.75rem;">{{ p.name }} — {{ ngettext('%(num)d egg in stock', '%(num)d eggs in stock', p.stock) }}</h3>
+
+    <form method="post" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:end; margin-bottom:1rem; padding:0.75rem; background:#f9f6f2; border-radius:6px;">
+        <input type="hidden" name="action" value="stock"><input type="hidden" name="pool_id" value="{{ p.id }}">
+        <div class="form-group" style="margin:0; width:9rem;"><label>{{ _('Add eggs') }}</label>
+            <input type="number" name="delta" value="{{ p.suggested or '' }}"></div>
+        <div class="form-group" style="margin:0; width:9rem;"><label>{{ _('or set stock to') }}</label>
+            <input type="number" name="set_to" min="0"></div>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Update stock') }}</button>
+        <small style="color:#666; flex-basis:100%;">
+            {{ _('Suggested: %(n)d saleable eggs logged since the last addition.', n=p.suggested) }}
+            {{ _('Production: about %(rate)s saleable eggs per day.', rate='%.1f'|format(p.rate)) }}
+            {{ _('Negative numbers remove eggs.') }}
+        </small>
+    </form>
+
+    <form method="post" style="margin-bottom:1rem;">
+        <input type="hidden" name="action" value="update_pool"><input type="hidden" name="pool_id" value="{{ p.id }}">
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Name') }}</label><input type="text" name="name" value="{{ p.name }}" maxlength="100"></div>
+            <div class="form-group"><label>{{ _('Saleable share of logged eggs (%%)') }}</label>
+                <input type="number" name="saleable_pct" min="0" max="100" value="{{ p.saleable_pct }}"></div>
+        </div>
+        <div class="form-group"><label>{{ _('Flocks that produce these eggs') }}</label>
+            {% for f in flocks %}
+            <div class="checkbox-group"><input type="checkbox" id="pf{{ p.id }}_{{ f.id }}" name="flock_ids" value="{{ f.id }}" {{ 'checked' if f.id in p.flock_ids }}>
+                <label for="pf{{ p.id }}_{{ f.id }}" style="font-weight:normal;">{{ f.name }}</label></div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Save') }}</button>
+    </form>
+
+    <h4 style="margin:0.5rem 0;">{{ _('Products') }}</h4>
+    <div style="overflow-x:auto;"><table>
+        <thead><tr><th>{{ _('Name') }}</th><th>{{ _('Eggs per pack') }}</th><th>{{ _('Price') }}</th><th>{{ _('With returned packaging') }}</th><th>{{ _('Active') }}</th><th></th></tr></thead>
+        <tbody>
+        {% for pr in p.products %}
+        {% set fid = 'prod' ~ pr.id %}
+        <tr>
+            <td><input form="{{ fid }}" type="text" name="name" value="{{ pr.name }}" maxlength="100" style="width:10rem;"></td>
+            <td><input form="{{ fid }}" type="number" name="pack_size" value="{{ pr.pack_size }}" min="1" style="width:5rem;"></td>
+            <td><input form="{{ fid }}" type="text" name="price" value="{{ kr_input(pr.price) }}" style="width:5rem;"> kr</td>
+            <td><input form="{{ fid }}" type="text" name="price_return" value="{{ kr_input(pr.price_return) }}" style="width:5rem;"> kr</td>
+            <td><input form="{{ fid }}" type="checkbox" name="active" {{ 'checked' if pr.active }}></td>
+            <td style="white-space:nowrap;">
+                <form id="{{ fid }}" method="post" class="inline"><input type="hidden" name="product_id" value="{{ pr.id }}">
+                <button type="submit" name="action" value="update_product" class="btn btn-primary btn-sm">{{ _('Save') }}</button>
+                <button type="submit" name="action" value="delete_product" class="btn btn-danger btn-sm" onclick="return confirm('{{ _('Delete this product?') }}');">{{ _('Delete') }}</button>
+                </form></td>
+        </tr>
+        {% endfor %}
+        {% set fid = 'newprod' ~ p.id %}
+        <tr>
+            <td><input form="{{ fid }}" type="text" name="name" placeholder="{{ _('e.g. Duck eggs, 15') }}" maxlength="100" style="width:10rem;" required></td>
+            <td><input form="{{ fid }}" type="number" name="pack_size" min="1" style="width:5rem;" required></td>
+            <td><input form="{{ fid }}" type="text" name="price" style="width:5rem;" required> kr</td>
+            <td><input form="{{ fid }}" type="text" name="price_return" style="width:5rem;"> kr</td>
+            <td></td>
+            <td><form id="{{ fid }}" method="post" class="inline">
+                <input type="hidden" name="action" value="add_product"><input type="hidden" name="pool_id" value="{{ p.id }}">
+                <button type="submit" class="btn btn-primary btn-sm">{{ _('Add') }}</button></form></td>
+        </tr>
+        </tbody>
+    </table></div>
+    <small style="color:#888;">{{ _('Leave "with returned packaging" blank if you don\'t offer a discount for returned packaging.') }}</small>
+
+    <form method="post" style="margin-top:1rem;" onsubmit="return confirm('{{ _('Delete this stock and its products?') }}');">
+        <input type="hidden" name="action" value="delete_pool"><input type="hidden" name="pool_id" value="{{ p.id }}">
+        <button type="submit" class="btn btn-danger btn-sm">{{ _('Delete stock') }}</button>
+    </form>
+</div>
+{% endfor %}
+
+<div class="card">
+    <h3 style="margin-bottom:0.75rem;">{{ _('New stock') }}</h3>
+    <p style="font-size:0.9rem; color:#666; margin-bottom:0.75rem;">{{ _('One stock per kind of egg, e.g. "Duck eggs" and "Hen eggs". Products (pack sizes) draw from the same stock.') }}</p>
+    <form method="post" style="display:flex; gap:0.5rem; align-items:end;">
+        <input type="hidden" name="action" value="add_pool">
+        <div class="form-group" style="margin:0; flex:1;"><label>{{ _('Name') }}</label><input type="text" name="name" maxlength="100" required></div>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Add') }}</button>
+    </form>
+</div>
+{% endblock %}

@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -11,9 +12,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,6 +31,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import no.ringlog.app.data.local.TokenStore
 import no.ringlog.app.data.repository.AuthRepository
+import no.ringlog.app.data.repository.SalesRepository
+import no.ringlog.app.ui.sales.SalesOrderFormScreen
+import no.ringlog.app.ui.sales.SalesScreen
 import no.ringlog.app.ui.auth.LoginScreen
 import no.ringlog.app.ui.auth.RegisterScreen
 import no.ringlog.app.ui.birds.BirdDetailScreen
@@ -53,12 +59,13 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var auth: AuthRepository
     @Inject lateinit var tokenStore: TokenStore
+    @Inject lateinit var sales: SalesRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             RingLogTheme {
-                RingLogNavHost(auth, tokenStore)
+                RingLogNavHost(auth, tokenStore, sales)
             }
         }
     }
@@ -70,11 +77,12 @@ private val bottomNavItems = listOf(
     NavItem("flocks",  R.string.nav_flocks,  Icons.Default.Home),
     NavItem("log",     R.string.nav_log,     Icons.Default.DateRange),
     NavItem("hatches", R.string.nav_hatches, Icons.Default.Star),
+    NavItem("sales",   R.string.nav_sales,   Icons.Default.ShoppingCart),
     NavItem("account", R.string.nav_account, Icons.Default.Person),
 )
 
 @Composable
-private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore) {
+private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore, sales: SalesRepository) {
     val navController = rememberNavController()
     val loggedIn by auth.loggedIn.collectAsStateWithLifecycle()
 
@@ -97,6 +105,10 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore) {
         return
     }
 
+    val salesEnabled by sales.enabled.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { sales.load() }
+    val navItems = bottomNavItems.filter { it.route != "sales" || salesEnabled }
+
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val topLevel = bottomNavItems.map { it.route }
@@ -106,7 +118,7 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore) {
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
-                    bottomNavItems.forEach { item ->
+                    navItems.forEach { item ->
                         NavigationBarItem(
                             selected = currentRoute == item.route,
                             onClick = {
@@ -283,11 +295,24 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore) {
                     onBack  = { navController.popBackStack() },
                 )
             }
+            composable("sales") {
+                SalesScreen(onNewOrder = { navController.navigate("sales/new-order") })
+            }
+            composable("sales/new-order") {
+                SalesOrderFormScreen(onBack = { navController.popBackStack() })
+            }
             composable("account") {
                 val scope = rememberCoroutineScope()
-                AccountScreen(username = tokenStore.username ?: "", onLogout = {
-                    scope.launch { auth.logout() }
-                })
+                AccountScreen(
+                    username = tokenStore.username ?: "",
+                    salesEnabled = salesEnabled,
+                    onSalesEnabled = { on ->
+                        scope.launch {
+                            sales.updateSettings(no.ringlog.app.data.api.SalesSettingsRequest(enabled = on))
+                        }
+                    },
+                    onLogout = { scope.launch { auth.logout() } },
+                )
             }
         }
     }
@@ -295,7 +320,12 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AccountScreen(username: String, onLogout: () -> Unit) {
+private fun AccountScreen(
+    username: String,
+    salesEnabled: Boolean,
+    onSalesEnabled: (Boolean) -> Unit,
+    onLogout: () -> Unit,
+) {
     var showDialog by remember { mutableStateOf(false) }
     if (showDialog) {
         AlertDialog(
@@ -310,6 +340,15 @@ private fun AccountScreen(username: String, onLogout: () -> Unit) {
         Column(Modifier.padding(padding).padding(16.dp)) {
             Text(stringResource(R.string.logged_in_as, username), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.egg_sales), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.sales_enable_desc), style = MaterialTheme.typography.bodySmall,
+                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                }
+                Switch(checked = salesEnabled, onCheckedChange = onSalesEnabled)
+            }
+            Spacer(Modifier.height(24.dp))
             Button(
                 onClick = { showDialog = true },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),

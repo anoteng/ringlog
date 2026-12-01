@@ -32,6 +32,19 @@ class ApiErrors @Inject constructor(@ApplicationContext private val context: Con
         return Exception(msg)
     }
 
+    /**
+     * Like [of], but for 400/409 uses the server's own (localized) "error" text when it sends one.
+     */
+    fun withServerMessage(resp: Response<*>, @StringRes fallback: Int): Exception {
+        if (resp.code() == 400 || resp.code() == 409) {
+            val text = runCatching {
+                org.json.JSONObject(resp.errorBody()?.string().orEmpty()).optString("error")
+            }.getOrNull()
+            if (!text.isNullOrBlank()) return Exception(text)
+        }
+        return of(resp, fallback)
+    }
+
     /** Like runCatching, but network failures get a localized message. */
     suspend fun <T> call(block: suspend () -> T): Result<T> = try {
         Result.success(block())

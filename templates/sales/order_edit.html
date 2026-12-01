@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom:1rem;">{{ _('Order') }} #{{ o.id }} — {{ o.quantity }} × {{ o.product_name }}</h2>
+    <form method="post">
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Name') }}</label>
+                <input type="text" name="customer_name" maxlength="100" value="{{ o.customer_name }}" required></div>
+            <div class="form-group"><label>{{ _('Phone') }}</label>
+                <input type="tel" name="customer_phone" maxlength="30" value="{{ o.customer_phone or '' }}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Email address') }}</label>
+                <input type="email" name="customer_email" maxlength="254" value="{{ o.customer_email or '' }}"></div>
+            <div class="form-group"><label>{{ _('Delivery place / note') }}</label>
+                <input type="text" name="delivery_note" maxlength="500" value="{{ o.delivery_note or '' }}"></div>
+        </div>
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="rp" name="returns_packaging" {{ 'checked' if o.returns_packaging }}>
+            <label for="rp" style="font-weight:normal;">{{ _('Packaging returned') }}</label>
+        </div>
+        <div class="form-group" style="max-width:240px;"><label>{{ _('Estimated date (override)') }}</label>
+            <input type="date" name="est_override" value="{{ o.est_override or '' }}">
+            <small style="color:#888;">{{ _('Leave blank to calculate automatically.') }}</small></div>
+        {% if o.customer_note %}<p style="margin-bottom:1rem;"><strong>{{ _('Message from customer') }}:</strong> {{ o.customer_note }}</p>{% endif %}
+        <div class="form-group"><label>{{ _('Private note') }}</label>
+            <textarea name="seller_note" maxlength="2000">{{ o.seller_note or '' }}</textarea></div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
+            <a href="{{ url_for('sales.queue') }}">{{ _('Back') }}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -15,6 +15,12 @@
     </form>
 </div>
 
+<div class="card" style="margin-bottom:1rem;">
+    <h2 style="margin-bottom:0.5rem;">{{ _('Egg sales') }}</h2>
+    <p style="margin-bottom:0.75rem; color:#555;">{{ _('Sell eggs with a public waiting list, stock and estimated delivery dates.') }}</p>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('sales.setup') }}">{{ _('Set up egg sales') }}</a>
+</div>
+
 {% for flock in my_flocks %}
 <div class="card" style="margin-bottom:1rem;">
     <h2 style="margin-bottom:1rem;">{{ flock.name }}</h2>

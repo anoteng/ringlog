@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  RingLog\n"
 "Report-Msgid-Bugs-To: ringlog@noteng.no\n"
-"POT-Creation-Date: 2026-10-31 11:30+0000\n"
+"POT-Creation-Date: 2026-12-01 16:59+0000\n"
 "PO-Revision-Date: 2026-03-13 12:35+0000\n"
 "Last-Translator: RingLog <ringlog@noteng.no>\n"
 "Language: nl\n"
@@ -56,9 +56,7 @@ msgstr "Gebruikersnaam al in gebruik."
 #: app.py:439
 #, python-format
 msgid "Too many failed login attempts. Please try again in %(minutes)d minutes."
-msgstr ""
-"Te veel mislukte inlogpogingen. Probeer het over %(minutes)d minuten "
-"opnieuw."
+msgstr "Te veel mislukte inlogpogingen. Probeer het over %(minutes)d minuten opnieuw."
 
 #: app.py:452
 #, python-format
@@ -207,12 +205,8 @@ msgid "Incubation days and lockdown day must be numbers."
 msgstr "Broeddagen en lockdowndag moeten getallen zijn."
 
 #: app.py:1317
-msgid ""
-"Incubation days must be at least 1, and lockdown day can't be after hatch"
-" day."
-msgstr ""
-"Het aantal broeddagen moet minimaal 1 zijn en de lockdowndag mag niet na "
-"de uitkomstdag liggen."
+msgid "Incubation days must be at least 1, and lockdown day can't be after hatch day."
+msgstr "Het aantal broeddagen moet minimaal 1 zijn en de lockdowndag mag niet na de uitkomstdag liggen."
 
 #: app.py:1353
 msgid "Hatch started!"
@@ -246,6 +240,251 @@ msgstr "Nestinvoer verwijderd."
 msgid "Your account and all data have been permanently deleted."
 msgstr "Je account en alle gegevens zijn permanent verwijderd."
 
+#: sales.py:83
+msgid "unknown"
+msgstr "onbekend"
+
+#: sales.py:85
+msgid "now"
+msgstr "nu"
+
+#: sales.py:86
+#, python-format
+msgid "week %(week)d (about %(date)s)"
+msgstr "week %(week)d (rond %(date)s)"
+
+#: sales.py:279 sales.py:861 sales.py:879
+msgid "Not found."
+msgstr "Niet gevonden."
+
+#: sales.py:318
+msgid "That status change isn't possible."
+msgstr "Deze statuswijziging is niet mogelijk."
+
+#: sales.py:324
+msgid "The order was changed in the meantime. Reload and try again."
+msgstr "De bestelling is intussen gewijzigd. Herlaad en probeer opnieuw."
+
+#: sales.py:328
+#, python-format
+msgid "Not enough eggs in stock: %(eggs)d needed, %(stock)d available."
+msgstr "Niet genoeg eieren op voorraad: %(eggs)d nodig, %(stock)d beschikbaar."
+
+#: sales.py:387 templates/sales/public_status.html:19
+msgid "Packaging will be returned."
+msgstr "De verpakking wordt teruggebracht."
+
+#: sales.py:388
+#, python-format
+msgid "Delivery: %(how)s"
+msgstr "Levering: %(how)s"
+
+#: sales.py:394
+msgid "pickup"
+msgstr "afhalen"
+
+#: sales.py:394
+msgid "delivery at an agreed place"
+msgstr "levering op een afgesproken plek"
+
+#: sales.py:406
+#, python-format
+msgid "Confirm your egg order from %(seller)s"
+msgstr "Bevestig je eierbestelling bij %(seller)s"
+
+#: sales.py:407
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"Please confirm your place on the waiting list by opening this link:\n"
+"\n"
+"%(url)s/confirm\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"If you didn't place this order, you can ignore this email; it will be deleted in 48 hours.\n"
+"\n"
+"— RingLog"
+msgstr ""
+"Hallo %(name)s,\n"
+"\n"
+"Bevestig je plek op de wachtlijst via deze link:\n"
+"\n"
+"%(url)s/confirm\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"Als je dit niet hebt besteld, kun je deze e-mail negeren; de bestelling wordt na 48 uur verwijderd.\n"
+"\n"
+"— RingLog"
+
+#: sales.py:419
+#, python-format
+msgid "New egg order from %(name)s"
+msgstr "Nieuwe eierbestelling van %(name)s"
+
+#: sales.py:420
+#, python-format
+msgid ""
+"%(name)s joined your waiting list.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(url)s"
+msgstr ""
+"%(name)s staat nu op je wachtlijst.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(url)s"
+
+#: sales.py:424
+#, python-format
+msgid "Egg order cancelled by %(name)s"
+msgstr "%(name)s heeft de eierbestelling geannuleerd"
+
+#: sales.py:425
+#, python-format
+msgid ""
+"%(name)s cancelled their order.\n"
+"\n"
+"%(summary)s"
+msgstr ""
+"%(name)s heeft de bestelling geannuleerd.\n"
+"\n"
+"%(summary)s"
+
+#: sales.py:432
+#, python-format
+msgid "Your eggs from %(seller)s are ready"
+msgstr "Je eieren van %(seller)s zijn klaar"
+
+#: sales.py:433
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"Your eggs are ready.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(contact)s\n"
+"\n"
+"Order status: %(url)s\n"
+"\n"
+"— RingLog"
+msgstr ""
+"Hallo %(name)s,\n"
+"\n"
+"Je eieren zijn klaar.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(contact)s\n"
+"\n"
+"Status van je bestelling: %(url)s\n"
+"\n"
+"— RingLog"
+
+#: sales.py:438
+#, python-format
+msgid "Your egg order from %(seller)s was cancelled"
+msgstr "Je eierbestelling bij %(seller)s is geannuleerd"
+
+#: sales.py:439
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"%(seller)s has cancelled your order.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"— RingLog"
+msgstr ""
+"Hallo %(name)s,\n"
+"\n"
+"%(seller)s heeft je bestelling geannuleerd.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"— RingLog"
+
+#: sales.py:460 sales.py:463
+msgid "Choose a product and quantity."
+msgstr "Kies een product en aantal."
+
+#: sales.py:465
+#, python-format
+msgid "Quantity must be between 1 and %(max)d."
+msgstr "Aantal moet tussen 1 en %(max)d liggen."
+
+#: sales.py:470 sales.py:687
+msgid "Name is required."
+msgstr "Naam is verplicht."
+
+#: sales.py:472
+msgid "Enter a valid email address."
+msgstr "Voer een geldig e-mailadres in."
+
+#: sales.py:511
+msgid "Too many orders from your network. Please try again later."
+msgstr "Te veel bestellingen vanaf je netwerk. Probeer het later opnieuw."
+
+#: sales.py:518
+#, python-format
+msgid "You already have %(n)d open orders with this seller."
+msgstr "Je hebt al %(n)d openstaande bestellingen bij deze verkoper."
+
+#: sales.py:566
+msgid "Thanks! You're on the waiting list."
+msgstr "Bedankt! Je staat op de wachtlijst."
+
+#: sales.py:575
+msgid "Your order has been cancelled."
+msgstr "Je bestelling is geannuleerd."
+
+#: sales.py:625
+msgid "Order added to the waiting list."
+msgstr "Bestelling toegevoegd aan de wachtlijst."
+
+#: sales.py:666
+msgid "Order updated."
+msgstr "Bestelling bijgewerkt."
+
+#: sales.py:683
+msgid "Settings saved."
+msgstr "Instellingen opgeslagen."
+
+#: sales.py:702 sales.py:733
+msgid "Saved."
+msgstr "Opgeslagen."
+
+#: sales.py:709
+msgid "Stock updated."
+msgstr "Voorraad bijgewerkt."
+
+#: sales.py:716
+msgid "This stock has orders and can't be deleted. Deactivate its products instead."
+msgstr "Deze voorraad heeft bestellingen en kan niet worden verwijderd. Deactiveer de producten in plaats daarvan."
+
+#: sales.py:722
+msgid "Name, pack size and price are required."
+msgstr "Naam, verpakkingsgrootte en prijs zijn verplicht."
+
+#: sales.py:740
+msgid "This product has orders and can't be deleted. Deactivate it instead."
+msgstr "Dit product heeft bestellingen en kan niet worden verwijderd. Deactiveer het in plaats daarvan."
+
+#: sales.py:742 sales.py:836
+msgid "Invalid number."
+msgstr "Ongeldig getal."
+
+#: sales.py:886
+msgid "Invalid date."
+msgstr "Ongeldige datum."
+
 #: templates/base.html:102 templates/flocks.html:6
 msgid "My Flocks"
 msgstr "Mijn koppels"
@@ -259,40 +498,47 @@ msgstr "Dagboek"
 msgid "Hatches"
 msgstr "Broeds"
 
-#: templates/base.html:105 templates/hatch_view.html:75
+#: templates/base.html:105 templates/sales/queue.html:25
+#: templates/sales/setup.html:3 templates/settings.html:19
+msgid "Egg sales"
+msgstr "Eierverkoop"
+
+#: templates/base.html:106 templates/hatch_view.html:75
+#: templates/sales/queue.html:29 templates/sales/setup.html:7
 msgid "Settings"
 msgstr "Instellingen"
 
-#: templates/base.html:109
+#: templates/base.html:110
 msgid "Log out"
 msgstr "Uitloggen"
 
-#: templates/base.html:112 templates/landing.html:54 templates/login.html:4
+#: templates/base.html:113 templates/landing.html:54 templates/login.html:4
 #: templates/login.html:17 templates/register.html:36
 msgid "Log in"
 msgstr "Inloggen"
 
-#: templates/base.html:113 templates/login.html:19
+#: templates/base.html:114 templates/login.html:19
 msgid "Register"
 msgstr "Registreren"
 
-#: templates/base.html:136
+#: templates/base.html:137
 msgid "Enjoying RingLog?"
 msgstr "Bevalt RingLog je?"
 
-#: templates/base.html:136
+#: templates/base.html:137
 msgid "Buy me a coffee ☕"
 msgstr "Trakteer me op een koffie ☕"
 
-#: templates/base.html:136
+#: templates/base.html:137
 msgid "to support the project."
 msgstr "om het project te steunen."
 
-#: templates/base.html:139 templates/privacy.html:2 templates/privacy.html:5
+#: templates/base.html:140 templates/privacy.html:2 templates/privacy.html:5
+#: templates/sales/public_order.html:89
 msgid "Privacy Policy"
 msgstr "Privacybeleid"
 
-#: templates/base.html:141 templates/data_deletion.html:2
+#: templates/base.html:142 templates/data_deletion.html:2
 #: templates/data_deletion.html:5
 msgid "Data Deletion"
 msgstr "Gegevens verwijderen"
@@ -332,12 +578,8 @@ msgid "Lowest available"
 msgstr "Laagst beschikbare"
 
 #: templates/batch_add.html:29
-msgid ""
-"Leave starting number blank to use the lowest available number. Taken "
-"ring numbers are skipped automatically."
-msgstr ""
-"Laat het startnummer leeg om het laagst beschikbare nummer te gebruiken. "
-"Ringnummers die al in gebruik zijn worden automatisch overgeslagen."
+msgid "Leave starting number blank to use the lowest available number. Taken ring numbers are skipped automatically."
+msgstr "Laat het startnummer leeg om het laagst beschikbare nummer te gebruiken. Ringnummers die al in gebruik zijn worden automatisch overgeslagen."
 
 #: templates/batch_add.html:34
 msgid "Males"
@@ -409,6 +651,7 @@ msgstr "Vogels toevoegen"
 #: templates/batch_add.html:76 templates/delete_confirm.html:24
 #: templates/delete_flock_confirm.html:18 templates/flocks.html:24
 #: templates/form.html:117 templates/hatch_form.html:95
+#: templates/sales/queue.html:48 templates/sales/queue.html:50
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -416,12 +659,12 @@ msgstr "Annuleren"
 msgid "You don't have any flocks yet."
 msgstr "Je hebt nog geen koppels."
 
-#: templates/daily_log.html:15 templates/settings.html:81
+#: templates/daily_log.html:15 templates/settings.html:87
 msgid "Create one"
 msgstr "Maak er een aan"
 
 #: templates/daily_log.html:25 templates/flock_log.html:9
-#: templates/flocks.html:66 templates/settings.html:91
+#: templates/flocks.html:66 templates/settings.html:97
 msgid "Flock"
 msgstr "Koppel"
 
@@ -445,7 +688,9 @@ msgstr "Strooisel ververst"
 msgid "Notes"
 msgstr "Notities"
 
-#: templates/daily_log.html:66 templates/settings.html:14
+#: templates/daily_log.html:66 templates/sales/order_edit.html:29
+#: templates/sales/setup.html:24 templates/sales/setup.html:59
+#: templates/sales/setup.html:76 templates/settings.html:14
 msgid "Save"
 msgstr "Opslaan"
 
@@ -458,48 +703,28 @@ msgid "Last updated: March 2025"
 msgstr "Laatst bijgewerkt: maart 2025"
 
 #: templates/data_deletion.html:8
-msgid ""
-"You can delete your data at any time, either partially or completely. "
-"This page explains how."
-msgstr ""
-"Je kunt je gegevens op elk moment verwijderen, gedeeltelijk of volledig. "
-"Op deze pagina leggen we uit hoe."
+msgid "You can delete your data at any time, either partially or completely. This page explains how."
+msgstr "Je kunt je gegevens op elk moment verwijderen, gedeeltelijk of volledig. Op deze pagina leggen we uit hoe."
 
 #: templates/data_deletion.html:10
 msgid "Delete individual records"
 msgstr "Afzonderlijke gegevens verwijderen"
 
 #: templates/data_deletion.html:11
-msgid ""
-"You can delete individual birds, flocks, log entries, and hatches "
-"directly in the app:"
-msgstr ""
-"Je kunt individuele vogels, koppels, logboekregels en broedplannen "
-"rechtstreeks in de app verwijderen:"
+msgid "You can delete individual birds, flocks, log entries, and hatches directly in the app:"
+msgstr "Je kunt individuele vogels, koppels, logboekregels en broedplannen rechtstreeks in de app verwijderen:"
 
 #: templates/data_deletion.html:13
-msgid ""
-"To delete a bird: open the bird's page and use the Delete button at the "
-"bottom."
-msgstr ""
-"Vogel verwijderen: open de pagina van de vogel en gebruik de knop "
-"Verwijderen onderaan."
+msgid "To delete a bird: open the bird's page and use the Delete button at the bottom."
+msgstr "Vogel verwijderen: open de pagina van de vogel en gebruik de knop Verwijderen onderaan."
 
 #: templates/data_deletion.html:14
-msgid ""
-"To delete a flock and all its birds: go to Settings and delete the flock "
-"from there."
-msgstr ""
-"Koppel verwijderen inclusief alle vogels: ga naar Instellingen en "
-"verwijder het koppel van daaruit."
+msgid "To delete a flock and all its birds: go to Settings and delete the flock from there."
+msgstr "Koppel verwijderen inclusief alle vogels: ga naar Instellingen en verwijder het koppel van daaruit."
 
 #: templates/data_deletion.html:15
-msgid ""
-"To delete a log entry: open the Daily Log and click the delete icon next "
-"to the entry."
-msgstr ""
-"Logboekregel verwijderen: open het Dagboek en klik op het "
-"verwijderpictogram naast de regel."
+msgid "To delete a log entry: open the Daily Log and click the delete icon next to the entry."
+msgstr "Logboekregel verwijderen: open het Dagboek en klik op het verwijderpictogram naast de regel."
 
 #: templates/data_deletion.html:16
 msgid "To delete a hatching plan: open the hatch and use the Delete button."
@@ -510,12 +735,8 @@ msgid "Delete your entire account"
 msgstr "Volledig account verwijderen"
 
 #: templates/data_deletion.html:20
-msgid ""
-"Deleting your account permanently removes all data associated with it, "
-"including:"
-msgstr ""
-"Het verwijderen van je account wist permanent alle bijbehorende gegevens,"
-" waaronder:"
+msgid "Deleting your account permanently removes all data associated with it, including:"
+msgstr "Het verwijderen van je account wist permanent alle bijbehorende gegevens, waaronder:"
 
 #: templates/data_deletion.html:22
 msgid "Your username, email address, and password."
@@ -534,20 +755,12 @@ msgid "Any flock shares you have set up."
 msgstr "Alle koppelingen die je hebt ingesteld."
 
 #: templates/data_deletion.html:27
-msgid ""
-"This action is immediate and cannot be undone. There is no recovery "
-"option."
-msgstr ""
-"Deze actie is direct en kan niet ongedaan worden gemaakt. Er is geen "
-"herstelmogelijkheid."
+msgid "This action is immediate and cannot be undone. There is no recovery option."
+msgstr "Deze actie is direct en kan niet ongedaan worden gemaakt. Er is geen herstelmogelijkheid."
 
 #: templates/data_deletion.html:31
-msgid ""
-"This will permanently delete your account and all your data. There is no "
-"undo. Are you sure?"
-msgstr ""
-"Dit verwijdert permanent je account en alle gegevens. Dit kan niet "
-"ongedaan worden gemaakt. Weet je het zeker?"
+msgid "This will permanently delete your account and all your data. There is no undo. Are you sure?"
+msgstr "Dit verwijdert permanent je account en alle gegevens. Dit kan niet ongedaan worden gemaakt. Weet je het zeker?"
 
 #: templates/data_deletion.html:32
 msgid "Delete my account and all data"
@@ -563,9 +776,7 @@ msgstr "Contact"
 
 #: templates/data_deletion.html:41
 msgid "If you cannot log in and need your data deleted, contact us at"
-msgstr ""
-"Als je niet kunt inloggen en je gegevens wilt laten verwijderen, neem dan"
-" contact op via"
+msgstr "Als je niet kunt inloggen en je gegevens wilt laten verwijderen, neem dan contact op via"
 
 #: templates/delete_confirm.html:4
 #, python-format
@@ -603,25 +814,16 @@ msgid "instead."
 msgstr "in plaats daarvan."
 
 #: templates/delete_confirm.html:10
-msgid ""
-"That preserves the full history and notes, and frees up the ring number "
-"for reuse if your flock settings allow it."
-msgstr ""
-"Dat behoudt de volledige geschiedenis en notities, en maakt het "
-"ringnummer vrij voor hergebruik als je koppelinstelling dat toestaat."
+msgid "That preserves the full history and notes, and frees up the ring number for reuse if your flock settings allow it."
+msgstr "Dat behoudt de volledige geschiedenis en notities, en maakt het ringnummer vrij voor hergebruik als je koppelinstelling dat toestaat."
 
 #: templates/delete_confirm.html:12
 msgid "Mark as dead / sold instead"
 msgstr "Markeer als gestorven / verkocht"
 
 #: templates/delete_confirm.html:17
-msgid ""
-"Only delete if this bird was added by mistake. This action cannot be "
-"undone and will permanently remove all notes and history."
-msgstr ""
-"Verwijder alleen als deze vogel per ongeluk is toegevoegd. Deze actie kan"
-" niet ongedaan worden gemaakt en verwijdert alle notities en geschiedenis"
-" permanent."
+msgid "Only delete if this bird was added by mistake. This action cannot be undone and will permanently remove all notes and history."
+msgstr "Verwijder alleen als deze vogel per ongeluk is toegevoegd. Deze actie kan niet ongedaan worden gemaakt en verwijdert alle notities en geschiedenis permanent."
 
 #: templates/delete_confirm.html:22 templates/delete_flock_confirm.html:16
 msgid "Yes, delete permanently"
@@ -644,12 +846,8 @@ msgstr[0] "Dit koppel bevat %(num)d vogel."
 msgstr[1] "Dit koppel bevat %(num)d vogels."
 
 #: templates/delete_flock_confirm.html:10
-msgid ""
-"Deleting it will permanently remove all birds, notes, and history in this"
-" flock."
-msgstr ""
-"Verwijderen wist alle vogels, notities en geschiedenis in dit koppel "
-"permanent."
+msgid "Deleting it will permanently remove all birds, notes, and history in this flock."
+msgstr "Verwijderen wist alle vogels, notities en geschiedenis in dit koppel permanent."
 
 #: templates/flock_log.html:2 templates/flock_log.html:6
 #: templates/flock_report.html:16 templates/index.html:31
@@ -699,7 +897,8 @@ msgid "Delete this entry?"
 msgstr "Deze invoer verwijderen?"
 
 #: templates/flock_log.html:84 templates/flock_log.html:152
-#: templates/flocks.html:48 templates/hatch_view.html:26 templates/view.html:55
+#: templates/flocks.html:48 templates/hatch_view.html:26
+#: templates/sales/setup.html:77 templates/view.html:55
 msgid "Delete"
 msgstr "Verwijderen"
 
@@ -729,7 +928,8 @@ msgid "Egg count"
 msgstr "Aantal eieren"
 
 #: templates/flock_log.html:121 templates/hatch_form.html:11
-#: templates/register.html:13 templates/settings.html:9
+#: templates/register.html:13 templates/sales/public_order.html:64
+#: templates/sales/public_order.html:80 templates/settings.html:9
 msgid "optional"
 msgstr "optioneel"
 
@@ -803,12 +1003,8 @@ msgstr "in koppel nu"
 
 #: templates/flock_report.html:69
 #, python-format
-msgid ""
-"Stash finds (%(eggs)d eggs across %(n)d dates) are shown separately and "
-"excluded from the daily trend."
-msgstr ""
-"Verborgen nesten (%(eggs)d eieren op %(n)d datums) worden apart getoond "
-"en zijn uitgesloten van de dagelijkse trend."
+msgid "Stash finds (%(eggs)d eggs across %(n)d dates) are shown separately and excluded from the daily trend."
+msgstr "Verborgen nesten (%(eggs)d eieren op %(n)d datums) worden apart getoond en zijn uitgesloten van de dagelijkse trend."
 
 #: templates/flock_report.html:80
 msgid "7-day avg"
@@ -852,6 +1048,9 @@ msgstr "Aanmaken"
 
 #: templates/flocks.html:32 templates/form.html:16 templates/hatch_form.html:11
 #: templates/hatches.html:30 templates/index.html:79
+#: templates/sales/order_edit.html:7 templates/sales/public_order.html:54
+#: templates/sales/queue.html:74 templates/sales/setup.html:49
+#: templates/sales/setup.html:64 templates/sales/setup.html:108
 msgid "Name"
 msgstr "Naam"
 
@@ -876,22 +1075,22 @@ msgid "Shared with me"
 msgstr "Met mij gedeeld"
 
 #: templates/flocks.html:65 templates/hatches.html:31
-#: templates/settings.html:91
+#: templates/settings.html:97
 msgid "Owner"
 msgstr "Eigenaar"
 
-#: templates/flocks.html:67 templates/settings.html:55
-#: templates/settings.html:91
+#: templates/flocks.html:67 templates/settings.html:61
+#: templates/settings.html:97
 msgid "Permission"
 msgstr "Toestemming"
 
-#: templates/flocks.html:76 templates/settings.html:61
-#: templates/settings.html:98
+#: templates/flocks.html:76 templates/settings.html:67
+#: templates/settings.html:104
 msgid "View & Edit"
 msgstr "Bekijken en bewerken"
 
 #: templates/flocks.html:76 templates/hatch_view.html:119
-#: templates/settings.html:61 templates/settings.html:98
+#: templates/settings.html:67 templates/settings.html:104
 msgid "View only"
 msgstr "Alleen bekijken"
 
@@ -903,7 +1102,9 @@ msgstr "Wachtwoord opnieuw instellen"
 msgid "Enter your email address and we'll send you a reset link."
 msgstr "Voer je e-mailadres in en we sturen je een herstellink."
 
-#: templates/forgot_password.html:8 templates/settings.html:9
+#: templates/forgot_password.html:8 templates/sales/order_edit.html:13
+#: templates/sales/public_order.html:58 templates/sales/queue.html:78
+#: templates/settings.html:9
 msgid "Email address"
 msgstr "E-mailadres"
 
@@ -956,6 +1157,7 @@ msgid "Approximate date"
 msgstr "Geschatte datum"
 
 #: templates/form.html:72 templates/hatches.html:35
+#: templates/sales/public_status.html:6 templates/sales/queue.html:44
 msgid "Status"
 msgstr "Status"
 
@@ -1156,7 +1358,7 @@ msgstr "Weggegooid"
 msgid "Sharing"
 msgstr "Delen"
 
-#: templates/hatch_view.html:114 templates/settings.html:55
+#: templates/hatch_view.html:114 templates/settings.html:61
 msgid "User"
 msgstr "Gebruiker"
 
@@ -1168,7 +1370,7 @@ msgstr "Toegang"
 msgid "View & edit"
 msgstr "Bekijken en bewerken"
 
-#: templates/hatch_view.html:122 templates/settings.html:67
+#: templates/hatch_view.html:122 templates/settings.html:73
 msgid "Revoke"
 msgstr "Intrekken"
 
@@ -1177,11 +1379,11 @@ msgstr "Intrekken"
 msgid "Username"
 msgstr "Gebruikersnaam"
 
-#: templates/hatch_view.html:140 templates/settings.html:33
+#: templates/hatch_view.html:140 templates/settings.html:39
 msgid "Allow editing"
 msgstr "Bewerken toestaan"
 
-#: templates/hatch_view.html:143 templates/settings.html:37
+#: templates/hatch_view.html:143 templates/settings.html:43
 msgid "Share"
 msgstr "Delen"
 
@@ -1217,7 +1419,7 @@ msgstr "d resterend"
 msgid "hatched"
 msgstr "uitgekomen"
 
-#: templates/hatches.html:61 templates/settings.html:99
+#: templates/hatches.html:61 templates/settings.html:105
 msgid "View"
 msgstr "Bekijken"
 
@@ -1327,81 +1529,44 @@ msgid "Free flock manager for hobby poultry keepers"
 msgstr "Gratis koppelbeheer voor hobbyhouders van pluimvee"
 
 #: templates/landing.html:3
-msgid ""
-"RingLog is a free tool for hobby and small-scale poultry keepers. Track "
-"ring numbers, log daily eggs and light hours, plan hatches, and monitor "
-"trends — for ducks, hens, geese, turkeys, quail, and more."
-msgstr ""
-"RingLog is een gratis tool voor hobby- en kleinschalige pluimveehouders. "
-"Registreer ringnummers, log dagelijkse eieren en lichturen, plan "
-"broedsets en volg trends — voor eenden, kippen, ganzen, kalkoenen, "
-"kwartels en meer."
+msgid "RingLog is a free tool for hobby and small-scale poultry keepers. Track ring numbers, log daily eggs and light hours, plan hatches, and monitor trends — for ducks, hens, geese, turkeys, quail, and more."
+msgstr "RingLog is een gratis tool voor hobby- en kleinschalige pluimveehouders. Registreer ringnummers, log dagelijkse eieren en lichturen, plan broedsets en volg trends — voor eenden, kippen, ganzen, kalkoenen, kwartels en meer."
 
 #: templates/landing.html:5
-msgid ""
-"Bird registry, daily egg logging, hatching plans, egg production trends, "
-"flock sharing, and more. Free, no ads, mobile friendly."
-msgstr ""
-"Vogelregister, dagelijkse eierregistratie, broedplannen, "
-"eiproductietrends, koppels delen en meer. Gratis, geen advertenties, "
-"mobielvriendelijk."
+msgid "Bird registry, daily egg logging, hatching plans, egg production trends, flock sharing, and more. Free, no ads, mobile friendly."
+msgstr "Vogelregister, dagelijkse eierregistratie, broedplannen, eiproductietrends, koppels delen en meer. Gratis, geen advertenties, mobielvriendelijk."
 
 #: templates/landing.html:11
-msgid ""
-"A free flock manager for hobby and small-scale poultry keepers — from "
-"bird registry to egg production trends."
-msgstr ""
-"Een gratis koppelbeheer voor hobby- en kleinschalige pluimveehouders — "
-"van vogelregister tot eiproductietrends."
+msgid "A free flock manager for hobby and small-scale poultry keepers — from bird registry to egg production trends."
+msgstr "Een gratis koppelbeheer voor hobby- en kleinschalige pluimveehouders — van vogelregister tot eiproductietrends."
 
 #: templates/landing.html:18
 msgid "Bird registry"
 msgstr "Vogelregister"
 
 #: templates/landing.html:19
-msgid ""
-"Record ring numbers, species, breed, sex, birth date, and a photo for "
-"each bird. Supports ducks, hens, geese, turkeys, quail, and more."
-msgstr ""
-"Registreer ringnummers, soort, ras, geslacht, geboortedatum en een foto "
-"per vogel. Ondersteunt eenden, kippen, ganzen, kalkoenen, kwartels en "
-"meer."
+msgid "Record ring numbers, species, breed, sex, birth date, and a photo for each bird. Supports ducks, hens, geese, turkeys, quail, and more."
+msgstr "Registreer ringnummers, soort, ras, geslacht, geboortedatum en een foto per vogel. Ondersteunt eenden, kippen, ganzen, kalkoenen, kwartels en meer."
 
 #: templates/landing.html:23
 msgid "Daily egg log"
 msgstr "Dagelijks eierlogboek"
 
 #: templates/landing.html:24
-msgid ""
-"Log eggs collected, hours of light, and bedding changes across all your "
-"flocks in one quick daily entry. Log hidden stash finds separately."
-msgstr ""
-"Log verzamelde eieren, lichturen en strooiselwissels voor al je koppels "
-"in één snelle dagelijkse invoer. Log verborgen nestvindsels apart."
+msgid "Log eggs collected, hours of light, and bedding changes across all your flocks in one quick daily entry. Log hidden stash finds separately."
+msgstr "Log verzamelde eieren, lichturen en strooiselwissels voor al je koppels in één snelle dagelijkse invoer. Log verborgen nestvindsels apart."
 
 #: templates/landing.html:28
 msgid "Production trends"
 msgstr "Productietrends"
 
 #: templates/landing.html:29
-msgid ""
-"Charts showing egg production over time, 7-day rolling averages, and "
-"correlation with hours of light. Monitor your flock's performance at a "
-"glance."
-msgstr ""
-"Grafieken met eiproductie in de tijd, 7-daagse voortschrijdende "
-"gemiddelden en correlatie met lichturen. Volg de prestaties van je koppel"
-" in één oogopslag."
+msgid "Charts showing egg production over time, 7-day rolling averages, and correlation with hours of light. Monitor your flock's performance at a glance."
+msgstr "Grafieken met eiproductie in de tijd, 7-daagse voortschrijdende gemiddelden en correlatie met lichturen. Volg de prestaties van je koppel in één oogopslag."
 
 #: templates/landing.html:34
-msgid ""
-"Plan and track incubation with species presets for chickens, ducks, and "
-"muscovy. Timeline view with lockdown and pip dates, humidity guidance, "
-"and hatch outcome tracking."
-msgstr ""
-"Plan en volg het broeden met soortspecifieke instellingen voor kippen, "
-"eenden en muskuseenden. Tijdlijnweergave met lockdown- en tikdatums, "
-"vochtigheidsgids en bijhouden van broedresultaten."
+msgid "Plan and track incubation with species presets for chickens, ducks, and muscovy. Timeline view with lockdown and pip dates, humidity guidance, and hatch outcome tracking."
+msgstr "Plan en volg het broeden met soortspecifieke instellingen voor kippen, eenden en muskuseenden. Tijdlijnweergave met lockdown- en tikdatums, vochtigheidsgids en bijhouden van broedresultaten."
 
 #: templates/landing.html:38
 msgid "Bird notes"
@@ -1409,30 +1574,19 @@ msgstr "Vogelnotities"
 
 #: templates/landing.html:39
 msgid "Keep a dated log of observations, health events, and milestones per bird."
-msgstr ""
-"Bewaar een gedateerd logboek van waarnemingen, gezondheidsevenementen en "
-"mijlpalen per vogel."
+msgstr "Bewaar een gedateerd logboek van waarnemingen, gezondheidsevenementen en mijlpalen per vogel."
 
 #: templates/landing.html:43 templates/privacy.html:21
 msgid "Flock sharing"
 msgstr "Koppel delen"
 
 #: templates/landing.html:44
-msgid ""
-"Share your flock with a partner or helper — read-only or with edit "
-"access. Works for both bird records and hatching plans."
-msgstr ""
-"Deel je koppel met een partner of helper — alleen-lezen of met "
-"bewerkingstoegang. Werkt voor zowel vogelregisters als broedplannen."
+msgid "Share your flock with a partner or helper — read-only or with edit access. Works for both bird records and hatching plans."
+msgstr "Deel je koppel met een partner of helper — alleen-lezen of met bewerkingstoegang. Werkt voor zowel vogelregisters als broedplannen."
 
 #: templates/landing.html:50
-msgid ""
-"Made for <strong>hobby keepers and small-scale flock owners</strong>. "
-"Free to use, no ads, no fluff."
-msgstr ""
-"Gemaakt voor <strong>hobbyhouders en kleinschalige "
-"koppeleigenaren</strong>. Gratis te gebruiken, geen advertenties, geen "
-"opsmuk."
+msgid "Made for <strong>hobby keepers and small-scale flock owners</strong>. Free to use, no ads, no fluff."
+msgstr "Gemaakt voor <strong>hobbyhouders en kleinschalige koppeleigenaren</strong>. Gratis te gebruiken, geen advertenties, geen opsmuk."
 
 #: templates/landing.html:53
 msgid "Create a free account"
@@ -1451,13 +1605,8 @@ msgid "Forgot your password?"
 msgstr "Wachtwoord vergeten?"
 
 #: templates/privacy.html:8
-msgid ""
-"RingLog is a free hobby tool run by a single person. This policy explains"
-" what data is stored and how it is used."
-msgstr ""
-"RingLog is een gratis hobbytoepassing beheerd door één persoon. Dit "
-"beleid legt uit welke gegevens worden opgeslagen en hoe ze worden "
-"gebruikt."
+msgid "RingLog is a free hobby tool run by a single person. This policy explains what data is stored and how it is used."
+msgstr "RingLog is een gratis hobbytoepassing beheerd door één persoon. Dit beleid legt uit welke gegevens worden opgeslagen en hoe ze worden gebruikt."
 
 #: templates/privacy.html:10
 msgid "What data we store"
@@ -1468,18 +1617,12 @@ msgid "Your username, e-mail address, and hashed password."
 msgstr "Je gebruikersnaam, e-mailadres en gehasht wachtwoord."
 
 #: templates/privacy.html:13
-msgid ""
-"Bird records you enter: ring numbers, names, species, breed, sex, birth "
-"dates, notes, and photos."
-msgstr ""
-"Vogelgegevens die je invoert: ringnummers, namen, soort, ras, geslacht, "
-"geboortedatums, notities en foto's."
+msgid "Bird records you enter: ring numbers, names, species, breed, sex, birth dates, notes, and photos."
+msgstr "Vogelgegevens die je invoert: ringnummers, namen, soort, ras, geslacht, geboortedatums, notities en foto's."
 
 #: templates/privacy.html:14
 msgid "Daily egg logs, light hours, and bedding notes you record for your flocks."
-msgstr ""
-"Dagelijkse eierregistraties, lichturen en strooiselnotities die je "
-"bijhoudt voor je koppels."
+msgstr "Dagelijkse eierregistraties, lichturen en strooiselnotities die je bijhoudt voor je koppels."
 
 #: templates/privacy.html:15
 msgid "Hatching plans and incubation records you create."
@@ -1490,66 +1633,36 @@ msgid "How we use your data"
 msgstr "Hoe we je gegevens gebruiken"
 
 #: templates/privacy.html:19
-msgid ""
-"Your data is used solely to provide the RingLog service to you. It is "
-"never sold, shared with third parties, or used for advertising."
-msgstr ""
-"Je gegevens worden uitsluitend gebruikt om de RingLog-dienst aan jou te "
-"leveren. Ze worden nooit verkocht, gedeeld met derden of gebruikt voor "
-"advertenties."
+msgid "Your data is used solely to provide the RingLog service to you. It is never sold, shared with third parties, or used for advertising."
+msgstr "Je gegevens worden uitsluitend gebruikt om de RingLog-dienst aan jou te leveren. Ze worden nooit verkocht, gedeeld met derden of gebruikt voor advertenties."
 
 #: templates/privacy.html:22
-msgid ""
-"If you share a flock with another RingLog user, that user will be able to"
-" see — and depending on permissions, edit — the bird records in that "
-"flock. You can revoke access at any time from your settings."
-msgstr ""
-"Als je een koppel deelt met een andere RingLog-gebruiker, kan die "
-"gebruiker de vogelgegevens in dat koppel bekijken — en afhankelijk van de"
-" rechten ook bewerken. Je kunt de toegang op elk moment intrekken via je "
-"instellingen."
+msgid "If you share a flock with another RingLog user, that user will be able to see — and depending on permissions, edit — the bird records in that flock. You can revoke access at any time from your settings."
+msgstr "Als je een koppel deelt met een andere RingLog-gebruiker, kan die gebruiker de vogelgegevens in dat koppel bekijken — en afhankelijk van de rechten ook bewerken. Je kunt de toegang op elk moment intrekken via je instellingen."
 
 #: templates/privacy.html:24
 msgid "Data retention"
 msgstr "Gegevensbewaring"
 
 #: templates/privacy.html:25
-msgid ""
-"You can delete your birds, flocks, and account at any time. Accounts that"
-" have been inactive for more than 6 months may be deleted without prior "
-"notice."
-msgstr ""
-"Je kunt je vogels, koppels en account op elk moment verwijderen. Accounts"
-" die meer dan 6 maanden inactief zijn geweest, kunnen zonder voorafgaande"
-" kennisgeving worden verwijderd."
+msgid "You can delete your birds, flocks, and account at any time. Accounts that have been inactive for more than 6 months may be deleted without prior notice."
+msgstr "Je kunt je vogels, koppels en account op elk moment verwijderen. Accounts die meer dan 6 maanden inactief zijn geweest, kunnen zonder voorafgaande kennisgeving worden verwijderd."
 
 #: templates/privacy.html:27
 msgid "Cookies"
 msgstr "Cookies"
 
 #: templates/privacy.html:28
-msgid ""
-"RingLog uses a single session cookie to keep you logged in, and an "
-"optional language preference cookie. No tracking or advertising cookies "
-"are used."
-msgstr ""
-"RingLog gebruikt één sessiecookie om je ingelogd te houden en een "
-"optionele taalkeuze-cookie. Er worden geen tracking- of reclamecookies "
-"gebruikt."
+msgid "RingLog uses a single session cookie to keep you logged in, and an optional language preference cookie. No tracking or advertising cookies are used."
+msgstr "RingLog gebruikt één sessiecookie om je ingelogd te houden en een optionele taalkeuze-cookie. Er worden geen tracking- of reclamecookies gebruikt."
 
 #: templates/privacy.html:30
 msgid "Your rights"
 msgstr "Jouw rechten"
 
 #: templates/privacy.html:31
-msgid ""
-"You have the right to access, correct, or delete all personal data stored"
-" about you. To request this, contact us by e-mail or simply delete your "
-"account and data directly in the app."
-msgstr ""
-"Je hebt het recht om alle over jou opgeslagen persoonsgegevens in te "
-"zien, te corrigeren of te verwijderen. Neem hiervoor contact met ons op "
-"via e-mail of verwijder je account en gegevens rechtstreeks in de app."
+msgid "You have the right to access, correct, or delete all personal data stored about you. To request this, contact us by e-mail or simply delete your account and data directly in the app."
+msgstr "Je hebt het recht om alle over jou opgeslagen persoonsgegevens in te zien, te corrigeren of te verwijderen. Neem hiervoor contact met ons op via e-mail of verwijder je account en gegevens rechtstreeks in de app."
 
 #: templates/privacy.html:34
 msgid "Questions or requests regarding your data can be sent to"
@@ -1612,39 +1725,43 @@ msgid "Account"
 msgstr "Account"
 
 #: templates/settings.html:12
-msgid ""
-"Used for password recovery only. Without it we cannot recover a lost "
-"password."
-msgstr ""
-"Alleen gebruikt voor wachtwoordherstel. Zonder dit kunnen we een verloren"
-" wachtwoord niet herstellen."
+msgid "Used for password recovery only. Without it we cannot recover a lost password."
+msgstr "Alleen gebruikt voor wachtwoordherstel. Zonder dit kunnen we een verloren wachtwoord niet herstellen."
 
-#: templates/settings.html:27
+#: templates/settings.html:20
+msgid "Sell eggs with a public waiting list, stock and estimated delivery dates."
+msgstr "Verkoop eieren met een openbare wachtlijst, voorraad en geschatte leverdatum."
+
+#: templates/settings.html:21
+msgid "Set up egg sales"
+msgstr "Eierverkoop instellen"
+
+#: templates/settings.html:33
 msgid "Share with user"
 msgstr "Delen met gebruiker"
 
-#: templates/settings.html:28
+#: templates/settings.html:34
 msgid "their username"
 msgstr "hun gebruikersnaam"
 
-#: templates/settings.html:47
+#: templates/settings.html:53
 msgid "Allow ring number re-use for deceased / sold birds"
 msgstr "Hergebruik van ringnummers toestaan voor gestorven / verkochte vogels"
 
-#: templates/settings.html:67
+#: templates/settings.html:73
 #, python-format
 msgid "Remove access for %(u)s?"
 msgstr "Toegang verwijderen voor %(u)s?"
 
-#: templates/settings.html:75
+#: templates/settings.html:81
 msgid "Not shared with anyone."
 msgstr "Niet gedeeld met iemand."
 
-#: templates/settings.html:81
+#: templates/settings.html:87
 msgid "You have no flocks yet."
 msgstr "Je hebt nog geen koppels."
 
-#: templates/settings.html:88
+#: templates/settings.html:94
 msgid "Flocks shared with me"
 msgstr "Met mij gedeelde koppels"
 
@@ -1673,11 +1790,345 @@ msgstr "Notitie"
 msgid "Add a note…"
 msgstr "Notitie toevoegen…"
 
-#: templates/view.html:92
+#: templates/sales/queue.html:86 templates/sales/setup.html:90
+#: templates/sales/setup.html:109 templates/view.html:92
 msgid "Add"
 msgstr "Toevoegen"
 
 #: templates/view.html:97
 msgid "No notes yet."
 msgstr "Nog geen notities."
+
+#: templates/sales/_tabs.html:2 templates/sales/queue.html:39
+msgid "Waiting list"
+msgstr "Wachtlijst"
+
+#: templates/sales/_tabs.html:3
+msgid "Stock, products and settings"
+msgstr "Voorraad, producten en instellingen"
+
+#: templates/sales/_tabs.html:4 templates/sales/setup.html:14
+msgid "Public order page"
+msgstr "Openbare bestelpagina"
+
+#: templates/sales/order_edit.html:4 templates/sales/public_status.html:18
+#: templates/sales/queue.html:44
+msgid "Order"
+msgstr "Bestelling"
+
+#: templates/sales/order_edit.html:9 templates/sales/public_order.html:64
+#: templates/sales/queue.html:75
+msgid "Phone"
+msgstr "Telefoon"
+
+#: templates/sales/order_edit.html:15
+msgid "Delivery place / note"
+msgstr "Leverplaats / opmerking"
+
+#: templates/sales/order_edit.html:20 templates/sales/queue.html:83
+msgid "Packaging returned"
+msgstr "Verpakking teruggebracht"
+
+#: templates/sales/order_edit.html:22
+msgid "Estimated date (override)"
+msgstr "Geschatte datum (handmatig)"
+
+#: templates/sales/order_edit.html:24
+msgid "Leave blank to calculate automatically."
+msgstr "Laat leeg om automatisch te berekenen."
+
+#: templates/sales/order_edit.html:25
+msgid "Message from customer"
+msgstr "Bericht van de klant"
+
+#: templates/sales/order_edit.html:26 templates/sales/queue.html:85
+msgid "Private note"
+msgstr "Privénotitie"
+
+#: templates/sales/order_edit.html:30
+msgid "Back"
+msgstr "Terug"
+
+#: templates/sales/public_order.html:2 templates/sales/public_order.html:6
+#, python-format
+msgid "Eggs from %(seller)s"
+msgstr "Eieren van %(seller)s"
+
+#: templates/sales/public_order.html:10
+msgid "No eggs are for sale right now."
+msgstr "Er zijn op dit moment geen eieren te koop."
+
+#: templates/sales/public_order.html:13 templates/sales/public_order.html:36
+#: templates/sales/queue.html:68
+msgid "Product"
+msgstr "Product"
+
+#: templates/sales/public_order.html:13 templates/sales/setup.html:64
+msgid "Price"
+msgstr "Prijs"
+
+#: templates/sales/public_order.html:13 templates/sales/setup.html:64
+msgid "With returned packaging"
+msgstr "Met teruggebrachte verpakking"
+
+#: templates/sales/public_order.html:23
+#, python-format
+msgid "%(num)d order in the queue"
+msgid_plural "%(num)d orders in the queue"
+msgstr[0] "%(num)d bestelling in de wachtrij"
+msgstr[1] "%(num)d bestellingen in de wachtrij"
+
+#: templates/sales/public_order.html:24
+#, python-format
+msgid "estimated time for a new order: %(est)s"
+msgstr "geschatte tijd voor een nieuwe bestelling: %(est)s"
+
+#: templates/sales/public_order.html:32 templates/sales/public_order.html:91
+msgid "Join the waiting list"
+msgstr "Op de wachtlijst"
+
+#: templates/sales/public_order.html:44 templates/sales/queue.html:70
+msgid "Quantity (packs)"
+msgstr "Aantal (verpakkingen)"
+
+#: templates/sales/public_order.html:50
+msgid "I will return the packaging (lower price where offered)"
+msgstr "Ik breng de verpakking terug (lagere prijs waar aangeboden)"
+
+#: templates/sales/public_order.html:68 templates/sales/public_status.html:20
+#: templates/sales/queue.html:9 templates/sales/queue.html:44
+#: templates/sales/queue.html:79
+msgid "Delivery"
+msgstr "Levering"
+
+#: templates/sales/public_order.html:70 templates/sales/public_status.html:21
+#: templates/sales/queue.html:9 templates/sales/queue.html:80
+msgid "Pickup"
+msgstr "Afhalen"
+
+#: templates/sales/public_order.html:71 templates/sales/public_status.html:21
+#: templates/sales/queue.html:80
+msgid "Delivery at an agreed place"
+msgstr "Levering op een afgesproken plek"
+
+#: templates/sales/public_order.html:76
+msgid "Where? (for delivery)"
+msgstr "Waar? (bij levering)"
+
+#: templates/sales/public_order.html:80
+msgid "Message to the seller"
+msgstr "Bericht aan de verkoper"
+
+#: templates/sales/public_order.html:88
+msgid "We send you an email to confirm your order. Your details are only shared with the seller and are used to handle this order."
+msgstr "We sturen je een e-mail om je bestelling te bevestigen. Je gegevens worden alleen met de verkoper gedeeld en gebruikt om deze bestelling af te handelen."
+
+#: templates/sales/public_sent.html:4
+msgid "Check your email"
+msgstr "Controleer je e-mail"
+
+#: templates/sales/public_sent.html:5
+#, python-format
+msgid "We have sent a confirmation link to %(email)s. Open it to confirm your place on the waiting list."
+msgstr "We hebben een bevestigingslink gestuurd naar %(email)s. Open deze om je plek op de wachtlijst te bevestigen."
+
+#: templates/sales/public_sent.html:6
+msgid "Unconfirmed orders are deleted after 48 hours."
+msgstr "Onbevestigde bestellingen worden na 48 uur verwijderd."
+
+#: templates/sales/public_status.html:4
+#, python-format
+msgid "Your egg order from %(seller)s"
+msgstr "Je eierbestelling bij %(seller)s"
+
+#: templates/sales/public_status.html:8
+msgid "Not confirmed yet — open the link in the email we sent you."
+msgstr "Nog niet bevestigd — open de link in de e-mail die we je stuurden."
+
+#: templates/sales/public_status.html:9
+msgid "On the waiting list"
+msgstr "Op de wachtlijst"
+
+#: templates/sales/public_status.html:10
+msgid "Ready!"
+msgstr "Klaar!"
+
+#: templates/sales/public_status.html:11 templates/sales/queue.html:12
+#: templates/sales/queue.html:48 templates/sales/queue.html:50
+msgid "Delivered"
+msgstr "Geleverd"
+
+#: templates/sales/public_status.html:12 templates/sales/queue.html:12
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+#: templates/sales/public_status.html:15
+msgid "Place in queue"
+msgstr "Plaats in de wachtrij"
+
+#: templates/sales/public_status.html:16
+msgid "Estimated"
+msgstr "Geschat"
+
+#: templates/sales/public_status.html:26 templates/sales/queue.html:16
+msgid "Cancel this order?"
+msgstr "Deze bestelling annuleren?"
+
+#: templates/sales/public_status.html:27
+msgid "Cancel order"
+msgstr "Bestelling annuleren"
+
+#: templates/sales/public_status.html:30
+msgid "Keep this link to check your order later."
+msgstr "Bewaar deze link om je bestelling later te bekijken."
+
+#: templates/sales/queue.html:8
+msgid "returns packaging"
+msgstr "brengt verpakking terug"
+
+#: templates/sales/queue.html:12 templates/sales/queue.html:50
+msgid "Ready"
+msgstr "Klaar"
+
+#: templates/sales/queue.html:29
+msgid "Sales are turned off. Customers can't see your order page."
+msgstr "Verkoop staat uit. Klanten kunnen je bestelpagina niet zien."
+
+#: templates/sales/queue.html:34 templates/sales/setup.html:30
+#, python-format
+msgid "%(num)d egg in stock"
+msgid_plural "%(num)d eggs in stock"
+msgstr[0] "%(num)d ei op voorraad"
+msgstr[1] "%(num)d eieren op voorraad"
+
+#: templates/sales/queue.html:36
+msgid "Set up stock and products first."
+msgstr "Stel eerst voorraad en producten in."
+
+#: templates/sales/queue.html:39
+msgid "Ready for delivery"
+msgstr "Klaar voor levering"
+
+#: templates/sales/queue.html:39
+msgid "Delivered and cancelled (last 30 days)"
+msgstr "Geleverd en geannuleerd (laatste 30 dagen)"
+
+#: templates/sales/queue.html:44
+msgid "Customer"
+msgstr "Klant"
+
+#: templates/sales/queue.html:48
+msgid "Back to queue"
+msgstr "Terug in de wachtrij"
+
+#: templates/sales/queue.html:52
+msgid "Undo delivery"
+msgstr "Levering ongedaan maken"
+
+#: templates/sales/queue.html:65
+msgid "Add order manually"
+msgstr "Bestelling handmatig toevoegen"
+
+#: templates/sales/setup.html:12
+msgid "Sell eggs (show the public order page)"
+msgstr "Eieren verkopen (openbare bestelpagina tonen)"
+
+#: templates/sales/setup.html:15
+msgid "Text on the order page"
+msgstr "Tekst op de bestelpagina"
+
+#: templates/sales/setup.html:16
+msgid "E.g. where you are, pickup times, payment"
+msgstr "Bijv. waar je zit, afhaaltijden, betaling"
+
+#: templates/sales/setup.html:17
+msgid "Contact info for customers"
+msgstr "Contactgegevens voor klanten"
+
+#: templates/sales/setup.html:18
+msgid "Sent to the customer when the eggs are ready, e.g. phone number and pickup address"
+msgstr "Wordt naar de klant gestuurd als de eieren klaar zijn, bijv. telefoonnummer en afhaaladres"
+
+#: templates/sales/setup.html:21
+msgid "Email me when someone joins or leaves the waiting list"
+msgstr "Stuur me een e-mail als iemand zich aan- of afmeldt voor de wachtlijst"
+
+#: templates/sales/setup.html:23
+msgid "Add an email address in Settings to get notifications."
+msgstr "Voeg een e-mailadres toe bij Instellingen om meldingen te krijgen."
+
+#: templates/sales/setup.html:34
+msgid "Add eggs"
+msgstr "Eieren toevoegen"
+
+#: templates/sales/setup.html:36
+msgid "or set stock to"
+msgstr "of zet voorraad op"
+
+#: templates/sales/setup.html:38
+msgid "Update stock"
+msgstr "Voorraad bijwerken"
+
+#: templates/sales/setup.html:40
+#, python-format
+msgid "Suggested: %(n)d saleable eggs logged since the last addition."
+msgstr "Voorstel: %(n)d verkoopbare eieren gelogd sinds de laatste aanvulling."
+
+#: templates/sales/setup.html:41
+#, python-format
+msgid "Production: about %(rate)s saleable eggs per day."
+msgstr "Productie: ongeveer %(rate)s verkoopbare eieren per dag."
+
+#: templates/sales/setup.html:42
+msgid "Negative numbers remove eggs."
+msgstr "Negatieve getallen halen eieren af."
+
+#: templates/sales/setup.html:50
+#, python-format
+msgid "Saleable share of logged eggs (%%)"
+msgstr "Verkoopbaar deel van gelogde eieren (%%)"
+
+#: templates/sales/setup.html:53
+msgid "Flocks that produce these eggs"
+msgstr "Koppels die deze eieren leggen"
+
+#: templates/sales/setup.html:62
+msgid "Products"
+msgstr "Producten"
+
+#: templates/sales/setup.html:64
+msgid "Eggs per pack"
+msgstr "Eieren per verpakking"
+
+#: templates/sales/setup.html:64
+msgid "Active"
+msgstr "Actief"
+
+#: templates/sales/setup.html:77
+msgid "Delete this product?"
+msgstr "Dit product verwijderen?"
+
+#: templates/sales/setup.html:83
+msgid "e.g. Duck eggs, 15"
+msgstr "bijv. Eendeneieren, 15"
+
+#: templates/sales/setup.html:94
+msgid "Leave \"with returned packaging\" blank if you don't offer a discount for returned packaging."
+msgstr "Laat \"met teruggebrachte verpakking\" leeg als je geen korting geeft voor teruggebrachte verpakking."
+
+#: templates/sales/setup.html:96
+msgid "Delete this stock and its products?"
+msgstr "Deze voorraad en de producten verwijderen?"
+
+#: templates/sales/setup.html:98
+msgid "Delete stock"
+msgstr "Voorraad verwijderen"
+
+#: templates/sales/setup.html:104
+msgid "New stock"
+msgstr "Nieuwe voorraad"
+
+#: templates/sales/setup.html:105
+msgid "One stock per kind of egg, e.g. \"Duck eggs\" and \"Hen eggs\". Products (pack sizes) draw from the same stock."
+msgstr "Eén voorraad per soort ei, bijv. \"Eendeneieren\" en \"Kippeneieren\". Producten (verpakkingsgroottes) gebruiken dezelfde voorraad."
 

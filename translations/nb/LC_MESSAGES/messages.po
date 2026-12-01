@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  RingLog\n"
 "Report-Msgid-Bugs-To: ringlog@noteng.no\n"
-"POT-Creation-Date: 2026-10-31 11:30+0000\n"
+"POT-Creation-Date: 2026-12-01 16:59+0000\n"
 "PO-Revision-Date: 2026-03-13 12:35+0000\n"
 "Last-Translator: RingLog <ringlog@noteng.no>\n"
 "Language: nb\n"
@@ -56,9 +56,7 @@ msgstr "Brukernavnet er allerede i bruk."
 #: app.py:439
 #, python-format
 msgid "Too many failed login attempts. Please try again in %(minutes)d minutes."
-msgstr ""
-"For mange mislykkede innloggingsforsøk. Prøv igjen om %(minutes)d "
-"minutter."
+msgstr "For mange mislykkede innloggingsforsøk. Prøv igjen om %(minutes)d minutter."
 
 #: app.py:452
 #, python-format
@@ -207,12 +205,8 @@ msgid "Incubation days and lockdown day must be numbers."
 msgstr "Rugningsdager og nedlåsingsdag må være tall."
 
 #: app.py:1317
-msgid ""
-"Incubation days must be at least 1, and lockdown day can't be after hatch"
-" day."
-msgstr ""
-"Rugetiden må være minst 1 dag, og lockdown-dagen kan ikke være etter "
-"klekkedagen."
+msgid "Incubation days must be at least 1, and lockdown day can't be after hatch day."
+msgstr "Rugetiden må være minst 1 dag, og lockdown-dagen kan ikke være etter klekkedagen."
 
 #: app.py:1353
 msgid "Hatch started!"
@@ -246,6 +240,251 @@ msgstr "Funnoppføring slettet."
 msgid "Your account and all data have been permanently deleted."
 msgstr "Kontoen og alle dataene dine er permanent slettet."
 
+#: sales.py:83
+msgid "unknown"
+msgstr "ukjent"
+
+#: sales.py:85
+msgid "now"
+msgstr "nå"
+
+#: sales.py:86
+#, python-format
+msgid "week %(week)d (about %(date)s)"
+msgstr "uke %(week)d (ca. %(date)s)"
+
+#: sales.py:279 sales.py:861 sales.py:879
+msgid "Not found."
+msgstr "Ikke funnet."
+
+#: sales.py:318
+msgid "That status change isn't possible."
+msgstr "Den statusendringen er ikke mulig."
+
+#: sales.py:324
+msgid "The order was changed in the meantime. Reload and try again."
+msgstr "Bestillingen ble endret i mellomtiden. Last inn på nytt og prøv igjen."
+
+#: sales.py:328
+#, python-format
+msgid "Not enough eggs in stock: %(eggs)d needed, %(stock)d available."
+msgstr "Ikke nok egg på lager: %(eggs)d trengs, %(stock)d tilgjengelig."
+
+#: sales.py:387 templates/sales/public_status.html:19
+msgid "Packaging will be returned."
+msgstr "Emballasjen blir returnert."
+
+#: sales.py:388
+#, python-format
+msgid "Delivery: %(how)s"
+msgstr "Levering: %(how)s"
+
+#: sales.py:394
+msgid "pickup"
+msgstr "henting"
+
+#: sales.py:394
+msgid "delivery at an agreed place"
+msgstr "levering på avtalt sted"
+
+#: sales.py:406
+#, python-format
+msgid "Confirm your egg order from %(seller)s"
+msgstr "Bekreft eggbestillingen din hos %(seller)s"
+
+#: sales.py:407
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"Please confirm your place on the waiting list by opening this link:\n"
+"\n"
+"%(url)s/confirm\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"If you didn't place this order, you can ignore this email; it will be deleted in 48 hours.\n"
+"\n"
+"— RingLog"
+msgstr ""
+"Hei %(name)s,\n"
+"\n"
+"Bekreft plassen din på ventelisten ved å åpne denne lenken:\n"
+"\n"
+"%(url)s/confirm\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"Hvis du ikke har bestilt dette, kan du se bort fra e-posten. Bestillingen slettes etter 48 timer.\n"
+"\n"
+"— RingLog"
+
+#: sales.py:419
+#, python-format
+msgid "New egg order from %(name)s"
+msgstr "Ny eggbestilling fra %(name)s"
+
+#: sales.py:420
+#, python-format
+msgid ""
+"%(name)s joined your waiting list.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(url)s"
+msgstr ""
+"%(name)s har satt seg på ventelisten din.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(url)s"
+
+#: sales.py:424
+#, python-format
+msgid "Egg order cancelled by %(name)s"
+msgstr "%(name)s har kansellert eggbestillingen"
+
+#: sales.py:425
+#, python-format
+msgid ""
+"%(name)s cancelled their order.\n"
+"\n"
+"%(summary)s"
+msgstr ""
+"%(name)s har kansellert bestillingen sin.\n"
+"\n"
+"%(summary)s"
+
+#: sales.py:432
+#, python-format
+msgid "Your eggs from %(seller)s are ready"
+msgstr "Eggene dine fra %(seller)s er klare"
+
+#: sales.py:433
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"Your eggs are ready.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(contact)s\n"
+"\n"
+"Order status: %(url)s\n"
+"\n"
+"— RingLog"
+msgstr ""
+"Hei %(name)s,\n"
+"\n"
+"Eggene dine er klare.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"%(contact)s\n"
+"\n"
+"Status for bestillingen: %(url)s\n"
+"\n"
+"— RingLog"
+
+#: sales.py:438
+#, python-format
+msgid "Your egg order from %(seller)s was cancelled"
+msgstr "Eggbestillingen din hos %(seller)s er kansellert"
+
+#: sales.py:439
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"%(seller)s has cancelled your order.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"— RingLog"
+msgstr ""
+"Hei %(name)s,\n"
+"\n"
+"%(seller)s har kansellert bestillingen din.\n"
+"\n"
+"%(summary)s\n"
+"\n"
+"— RingLog"
+
+#: sales.py:460 sales.py:463
+msgid "Choose a product and quantity."
+msgstr "Velg produkt og antall."
+
+#: sales.py:465
+#, python-format
+msgid "Quantity must be between 1 and %(max)d."
+msgstr "Antall må være mellom 1 og %(max)d."
+
+#: sales.py:470 sales.py:687
+msgid "Name is required."
+msgstr "Navn må fylles ut."
+
+#: sales.py:472
+msgid "Enter a valid email address."
+msgstr "Skriv inn en gyldig e-postadresse."
+
+#: sales.py:511
+msgid "Too many orders from your network. Please try again later."
+msgstr "For mange bestillinger fra nettverket ditt. Prøv igjen senere."
+
+#: sales.py:518
+#, python-format
+msgid "You already have %(n)d open orders with this seller."
+msgstr "Du har allerede %(n)d åpne bestillinger hos denne selgeren."
+
+#: sales.py:566
+msgid "Thanks! You're on the waiting list."
+msgstr "Takk! Du står nå på ventelisten."
+
+#: sales.py:575
+msgid "Your order has been cancelled."
+msgstr "Bestillingen din er kansellert."
+
+#: sales.py:625
+msgid "Order added to the waiting list."
+msgstr "Bestillingen er lagt til på ventelisten."
+
+#: sales.py:666
+msgid "Order updated."
+msgstr "Bestillingen er oppdatert."
+
+#: sales.py:683
+msgid "Settings saved."
+msgstr "Innstillingene er lagret."
+
+#: sales.py:702 sales.py:733
+msgid "Saved."
+msgstr "Lagret."
+
+#: sales.py:709
+msgid "Stock updated."
+msgstr "Lageret er oppdatert."
+
+#: sales.py:716
+msgid "This stock has orders and can't be deleted. Deactivate its products instead."
+msgstr "Dette lageret har bestillinger og kan ikke slettes. Deaktiver produktene i stedet."
+
+#: sales.py:722
+msgid "Name, pack size and price are required."
+msgstr "Navn, antall egg per pakke og pris må fylles ut."
+
+#: sales.py:740
+msgid "This product has orders and can't be deleted. Deactivate it instead."
+msgstr "Produktet har bestillinger og kan ikke slettes. Deaktiver det i stedet."
+
+#: sales.py:742 sales.py:836
+msgid "Invalid number."
+msgstr "Ugyldig tall."
+
+#: sales.py:886
+msgid "Invalid date."
+msgstr "Ugyldig dato."
+
 #: templates/base.html:102 templates/flocks.html:6
 msgid "My Flocks"
 msgstr "Mine flokker"
@@ -259,40 +498,47 @@ msgstr "Dagslogg"
 msgid "Hatches"
 msgstr "Klekking"
 
-#: templates/base.html:105 templates/hatch_view.html:75
+#: templates/base.html:105 templates/sales/queue.html:25
+#: templates/sales/setup.html:3 templates/settings.html:19
+msgid "Egg sales"
+msgstr "Eggsalg"
+
+#: templates/base.html:106 templates/hatch_view.html:75
+#: templates/sales/queue.html:29 templates/sales/setup.html:7
 msgid "Settings"
 msgstr "Innstillinger"
 
-#: templates/base.html:109
+#: templates/base.html:110
 msgid "Log out"
 msgstr "Logg ut"
 
-#: templates/base.html:112 templates/landing.html:54 templates/login.html:4
+#: templates/base.html:113 templates/landing.html:54 templates/login.html:4
 #: templates/login.html:17 templates/register.html:36
 msgid "Log in"
 msgstr "Logg inn"
 
-#: templates/base.html:113 templates/login.html:19
+#: templates/base.html:114 templates/login.html:19
 msgid "Register"
 msgstr "Registrer deg"
 
-#: templates/base.html:136
+#: templates/base.html:137
 msgid "Enjoying RingLog?"
 msgstr "Liker du RingLog?"
 
-#: templates/base.html:136
+#: templates/base.html:137
 msgid "Buy me a coffee ☕"
 msgstr "Kjøp meg en kaffe ☕"
 
-#: templates/base.html:136
+#: templates/base.html:137
 msgid "to support the project."
 msgstr "for å støtte prosjektet."
 
-#: templates/base.html:139 templates/privacy.html:2 templates/privacy.html:5
+#: templates/base.html:140 templates/privacy.html:2 templates/privacy.html:5
+#: templates/sales/public_order.html:89
 msgid "Privacy Policy"
 msgstr "Personvernerklæring"
 
-#: templates/base.html:141 templates/data_deletion.html:2
+#: templates/base.html:142 templates/data_deletion.html:2
 #: templates/data_deletion.html:5
 msgid "Data Deletion"
 msgstr "Sletting av data"
@@ -332,12 +578,8 @@ msgid "Lowest available"
 msgstr "Lavest tilgjengelig"
 
 #: templates/batch_add.html:29
-msgid ""
-"Leave starting number blank to use the lowest available number. Taken "
-"ring numbers are skipped automatically."
-msgstr ""
-"La startnummeret stå tomt for å bruke lavest tilgjengelige nummer. "
-"Ringnummer i bruk hoppes automatisk over."
+msgid "Leave starting number blank to use the lowest available number. Taken ring numbers are skipped automatically."
+msgstr "La startnummeret stå tomt for å bruke lavest tilgjengelige nummer. Ringnummer i bruk hoppes automatisk over."
 
 #: templates/batch_add.html:34
 msgid "Males"
@@ -409,6 +651,7 @@ msgstr "Legg til fugler"
 #: templates/batch_add.html:76 templates/delete_confirm.html:24
 #: templates/delete_flock_confirm.html:18 templates/flocks.html:24
 #: templates/form.html:117 templates/hatch_form.html:95
+#: templates/sales/queue.html:48 templates/sales/queue.html:50
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -416,12 +659,12 @@ msgstr "Avbryt"
 msgid "You don't have any flocks yet."
 msgstr "Du har ingen flokker ennå."
 
-#: templates/daily_log.html:15 templates/settings.html:81
+#: templates/daily_log.html:15 templates/settings.html:87
 msgid "Create one"
 msgstr "Opprett en"
 
 #: templates/daily_log.html:25 templates/flock_log.html:9
-#: templates/flocks.html:66 templates/settings.html:91
+#: templates/flocks.html:66 templates/settings.html:97
 msgid "Flock"
 msgstr "Flokk"
 
@@ -445,7 +688,9 @@ msgstr "Strø skiftet"
 msgid "Notes"
 msgstr "Notater"
 
-#: templates/daily_log.html:66 templates/settings.html:14
+#: templates/daily_log.html:66 templates/sales/order_edit.html:29
+#: templates/sales/setup.html:24 templates/sales/setup.html:59
+#: templates/sales/setup.html:76 templates/settings.html:14
 msgid "Save"
 msgstr "Lagre"
 
@@ -458,46 +703,28 @@ msgid "Last updated: March 2025"
 msgstr "Sist oppdatert: mars 2025"
 
 #: templates/data_deletion.html:8
-msgid ""
-"You can delete your data at any time, either partially or completely. "
-"This page explains how."
-msgstr ""
-"Du kan slette dataene dine når som helst, enten delvis eller fullstendig."
-" Denne siden forklarer hvordan."
+msgid "You can delete your data at any time, either partially or completely. This page explains how."
+msgstr "Du kan slette dataene dine når som helst, enten delvis eller fullstendig. Denne siden forklarer hvordan."
 
 #: templates/data_deletion.html:10
 msgid "Delete individual records"
 msgstr "Slett enkeltoppføringer"
 
 #: templates/data_deletion.html:11
-msgid ""
-"You can delete individual birds, flocks, log entries, and hatches "
-"directly in the app:"
-msgstr ""
-"Du kan slette enkeltfugler, flokker, loggoppføringer og klekkeplaner "
-"direkte i appen:"
+msgid "You can delete individual birds, flocks, log entries, and hatches directly in the app:"
+msgstr "Du kan slette enkeltfugler, flokker, loggoppføringer og klekkeplaner direkte i appen:"
 
 #: templates/data_deletion.html:13
-msgid ""
-"To delete a bird: open the bird's page and use the Delete button at the "
-"bottom."
+msgid "To delete a bird: open the bird's page and use the Delete button at the bottom."
 msgstr "Slett en fugl: åpne fuglens side og bruk Slett-knappen nederst."
 
 #: templates/data_deletion.html:14
-msgid ""
-"To delete a flock and all its birds: go to Settings and delete the flock "
-"from there."
-msgstr ""
-"Slett en flokk og alle fuglene i den: gå til Innstillinger og slett "
-"flokken derfra."
+msgid "To delete a flock and all its birds: go to Settings and delete the flock from there."
+msgstr "Slett en flokk og alle fuglene i den: gå til Innstillinger og slett flokken derfra."
 
 #: templates/data_deletion.html:15
-msgid ""
-"To delete a log entry: open the Daily Log and click the delete icon next "
-"to the entry."
-msgstr ""
-"Slett en loggoppføring: åpne Dagslogg og klikk på slettikonet ved siden "
-"av oppføringen."
+msgid "To delete a log entry: open the Daily Log and click the delete icon next to the entry."
+msgstr "Slett en loggoppføring: åpne Dagslogg og klikk på slettikonet ved siden av oppføringen."
 
 #: templates/data_deletion.html:16
 msgid "To delete a hatching plan: open the hatch and use the Delete button."
@@ -508,12 +735,8 @@ msgid "Delete your entire account"
 msgstr "Slett hele kontoen din"
 
 #: templates/data_deletion.html:20
-msgid ""
-"Deleting your account permanently removes all data associated with it, "
-"including:"
-msgstr ""
-"Sletting av kontoen fjerner permanent alle data knyttet til den, "
-"inkludert:"
+msgid "Deleting your account permanently removes all data associated with it, including:"
+msgstr "Sletting av kontoen fjerner permanent alle data knyttet til den, inkludert:"
 
 #: templates/data_deletion.html:22
 msgid "Your username, email address, and password."
@@ -532,20 +755,12 @@ msgid "Any flock shares you have set up."
 msgstr "Alle flokkdelinger du har satt opp."
 
 #: templates/data_deletion.html:27
-msgid ""
-"This action is immediate and cannot be undone. There is no recovery "
-"option."
-msgstr ""
-"Handlingen er umiddelbar og kan ikke angres. Det finnes ingen "
-"gjenopprettingsmulighet."
+msgid "This action is immediate and cannot be undone. There is no recovery option."
+msgstr "Handlingen er umiddelbar og kan ikke angres. Det finnes ingen gjenopprettingsmulighet."
 
 #: templates/data_deletion.html:31
-msgid ""
-"This will permanently delete your account and all your data. There is no "
-"undo. Are you sure?"
-msgstr ""
-"Dette vil permanent slette kontoen og alle dataene dine. Det kan ikke "
-"angres. Er du sikker?"
+msgid "This will permanently delete your account and all your data. There is no undo. Are you sure?"
+msgstr "Dette vil permanent slette kontoen og alle dataene dine. Det kan ikke angres. Er du sikker?"
 
 #: templates/data_deletion.html:32
 msgid "Delete my account and all data"
@@ -561,9 +776,7 @@ msgstr "Kontakt"
 
 #: templates/data_deletion.html:41
 msgid "If you cannot log in and need your data deleted, contact us at"
-msgstr ""
-"Hvis du ikke kan logge inn og trenger å få slettet dataene dine, ta "
-"kontakt på"
+msgstr "Hvis du ikke kan logge inn og trenger å få slettet dataene dine, ta kontakt på"
 
 #: templates/delete_confirm.html:4
 #, python-format
@@ -601,24 +814,16 @@ msgid "instead."
 msgstr "i stedet."
 
 #: templates/delete_confirm.html:10
-msgid ""
-"That preserves the full history and notes, and frees up the ring number "
-"for reuse if your flock settings allow it."
-msgstr ""
-"Det bevarer hele historikken og notatene, og frigjør ringnummeret for "
-"gjenbruk hvis flokkinnstillingene tillater det."
+msgid "That preserves the full history and notes, and frees up the ring number for reuse if your flock settings allow it."
+msgstr "Det bevarer hele historikken og notatene, og frigjør ringnummeret for gjenbruk hvis flokkinnstillingene tillater det."
 
 #: templates/delete_confirm.html:12
 msgid "Mark as dead / sold instead"
 msgstr "Merk som avlivet / solgt i stedet"
 
 #: templates/delete_confirm.html:17
-msgid ""
-"Only delete if this bird was added by mistake. This action cannot be "
-"undone and will permanently remove all notes and history."
-msgstr ""
-"Slett bare hvis fuglen ble lagt til ved en feil. Denne handlingen kan "
-"ikke angres og vil fjerne alle notater og historikk permanent."
+msgid "Only delete if this bird was added by mistake. This action cannot be undone and will permanently remove all notes and history."
+msgstr "Slett bare hvis fuglen ble lagt til ved en feil. Denne handlingen kan ikke angres og vil fjerne alle notater og historikk permanent."
 
 #: templates/delete_confirm.html:22 templates/delete_flock_confirm.html:16
 msgid "Yes, delete permanently"
@@ -641,12 +846,8 @@ msgstr[0] "Denne flokken inneholder %(num)d fugl."
 msgstr[1] "Denne flokken inneholder %(num)d fugler."
 
 #: templates/delete_flock_confirm.html:10
-msgid ""
-"Deleting it will permanently remove all birds, notes, and history in this"
-" flock."
-msgstr ""
-"Sletting vil permanent fjerne alle fugler, notater og historikk i denne "
-"flokken."
+msgid "Deleting it will permanently remove all birds, notes, and history in this flock."
+msgstr "Sletting vil permanent fjerne alle fugler, notater og historikk i denne flokken."
 
 #: templates/flock_log.html:2 templates/flock_log.html:6
 #: templates/flock_report.html:16 templates/index.html:31
@@ -696,7 +897,8 @@ msgid "Delete this entry?"
 msgstr "Slette denne oppføringen?"
 
 #: templates/flock_log.html:84 templates/flock_log.html:152
-#: templates/flocks.html:48 templates/hatch_view.html:26 templates/view.html:55
+#: templates/flocks.html:48 templates/hatch_view.html:26
+#: templates/sales/setup.html:77 templates/view.html:55
 msgid "Delete"
 msgstr "Slett"
 
@@ -726,7 +928,8 @@ msgid "Egg count"
 msgstr "Antall egg"
 
 #: templates/flock_log.html:121 templates/hatch_form.html:11
-#: templates/register.html:13 templates/settings.html:9
+#: templates/register.html:13 templates/sales/public_order.html:64
+#: templates/sales/public_order.html:80 templates/settings.html:9
 msgid "optional"
 msgstr "valgfritt"
 
@@ -800,12 +1003,8 @@ msgstr "i flokken nå"
 
 #: templates/flock_report.html:69
 #, python-format
-msgid ""
-"Stash finds (%(eggs)d eggs across %(n)d dates) are shown separately and "
-"excluded from the daily trend."
-msgstr ""
-"Gjemtefunn (%(eggs)d egg fra %(n)d datoer) vises separat og er ekskludert"
-" fra daglig trend."
+msgid "Stash finds (%(eggs)d eggs across %(n)d dates) are shown separately and excluded from the daily trend."
+msgstr "Gjemtefunn (%(eggs)d egg fra %(n)d datoer) vises separat og er ekskludert fra daglig trend."
 
 #: templates/flock_report.html:80
 msgid "7-day avg"
@@ -849,6 +1048,9 @@ msgstr "Opprett"
 
 #: templates/flocks.html:32 templates/form.html:16 templates/hatch_form.html:11
 #: templates/hatches.html:30 templates/index.html:79
+#: templates/sales/order_edit.html:7 templates/sales/public_order.html:54
+#: templates/sales/queue.html:74 templates/sales/setup.html:49
+#: templates/sales/setup.html:64 templates/sales/setup.html:108
 msgid "Name"
 msgstr "Navn"
 
@@ -873,22 +1075,22 @@ msgid "Shared with me"
 msgstr "Delt med meg"
 
 #: templates/flocks.html:65 templates/hatches.html:31
-#: templates/settings.html:91
+#: templates/settings.html:97
 msgid "Owner"
 msgstr "Eier"
 
-#: templates/flocks.html:67 templates/settings.html:55
-#: templates/settings.html:91
+#: templates/flocks.html:67 templates/settings.html:61
+#: templates/settings.html:97
 msgid "Permission"
 msgstr "Tillatelse"
 
-#: templates/flocks.html:76 templates/settings.html:61
-#: templates/settings.html:98
+#: templates/flocks.html:76 templates/settings.html:67
+#: templates/settings.html:104
 msgid "View & Edit"
 msgstr "Vis og rediger"
 
 #: templates/flocks.html:76 templates/hatch_view.html:119
-#: templates/settings.html:61 templates/settings.html:98
+#: templates/settings.html:67 templates/settings.html:104
 msgid "View only"
 msgstr "Kun visning"
 
@@ -900,7 +1102,9 @@ msgstr "Tilbakestill passord"
 msgid "Enter your email address and we'll send you a reset link."
 msgstr "Skriv inn e-postadressen din, så sender vi deg en tilbakestillingslenke."
 
-#: templates/forgot_password.html:8 templates/settings.html:9
+#: templates/forgot_password.html:8 templates/sales/order_edit.html:13
+#: templates/sales/public_order.html:58 templates/sales/queue.html:78
+#: templates/settings.html:9
 msgid "Email address"
 msgstr "E-postadresse"
 
@@ -953,6 +1157,7 @@ msgid "Approximate date"
 msgstr "Omtrentlig dato"
 
 #: templates/form.html:72 templates/hatches.html:35
+#: templates/sales/public_status.html:6 templates/sales/queue.html:44
 msgid "Status"
 msgstr "Status"
 
@@ -1153,7 +1358,7 @@ msgstr "Kassert"
 msgid "Sharing"
 msgstr "Deling"
 
-#: templates/hatch_view.html:114 templates/settings.html:55
+#: templates/hatch_view.html:114 templates/settings.html:61
 msgid "User"
 msgstr "Bruker"
 
@@ -1165,7 +1370,7 @@ msgstr "Tilgang"
 msgid "View & edit"
 msgstr "Vis og rediger"
 
-#: templates/hatch_view.html:122 templates/settings.html:67
+#: templates/hatch_view.html:122 templates/settings.html:73
 msgid "Revoke"
 msgstr "Tilbakekall"
 
@@ -1174,11 +1379,11 @@ msgstr "Tilbakekall"
 msgid "Username"
 msgstr "Brukernavn"
 
-#: templates/hatch_view.html:140 templates/settings.html:33
+#: templates/hatch_view.html:140 templates/settings.html:39
 msgid "Allow editing"
 msgstr "Tillat redigering"
 
-#: templates/hatch_view.html:143 templates/settings.html:37
+#: templates/hatch_view.html:143 templates/settings.html:43
 msgid "Share"
 msgstr "Del"
 
@@ -1214,7 +1419,7 @@ msgstr "d igjen"
 msgid "hatched"
 msgstr "klekt"
 
-#: templates/hatches.html:61 templates/settings.html:99
+#: templates/hatches.html:61 templates/settings.html:105
 msgid "View"
 msgstr "Vis"
 
@@ -1324,78 +1529,44 @@ msgid "Free flock manager for hobby poultry keepers"
 msgstr "Gratis flokkbehandler for hobbyhønseoppdrettere"
 
 #: templates/landing.html:3
-msgid ""
-"RingLog is a free tool for hobby and small-scale poultry keepers. Track "
-"ring numbers, log daily eggs and light hours, plan hatches, and monitor "
-"trends — for ducks, hens, geese, turkeys, quail, and more."
-msgstr ""
-"RingLog er et gratis verktøy for hobbyhold og småskala fjørfeoppdrettere."
-" Registrer ringnumre, logg daglige egg og lystimer, planlegg klekking og "
-"følg trender — for ender, høns, gjess, kalkuner, vaktler og mer."
+msgid "RingLog is a free tool for hobby and small-scale poultry keepers. Track ring numbers, log daily eggs and light hours, plan hatches, and monitor trends — for ducks, hens, geese, turkeys, quail, and more."
+msgstr "RingLog er et gratis verktøy for hobbyhold og småskala fjørfeoppdrettere. Registrer ringnumre, logg daglige egg og lystimer, planlegg klekking og følg trender — for ender, høns, gjess, kalkuner, vaktler og mer."
 
 #: templates/landing.html:5
-msgid ""
-"Bird registry, daily egg logging, hatching plans, egg production trends, "
-"flock sharing, and more. Free, no ads, mobile friendly."
-msgstr ""
-"Fugleregister, daglig egglegging, klekkeplaner, eggproduksjonstrender, "
-"flokkdeling og mer. Gratis, ingen reklame, mobilvenlig."
+msgid "Bird registry, daily egg logging, hatching plans, egg production trends, flock sharing, and more. Free, no ads, mobile friendly."
+msgstr "Fugleregister, daglig egglegging, klekkeplaner, eggproduksjonstrender, flokkdeling og mer. Gratis, ingen reklame, mobilvenlig."
 
 #: templates/landing.html:11
-msgid ""
-"A free flock manager for hobby and small-scale poultry keepers — from "
-"bird registry to egg production trends."
-msgstr ""
-"En gratis flokkbehandler for hobbyhold og småskala fjørfeoppdrettere — "
-"fra fugleregister til eggproduksjonstrender."
+msgid "A free flock manager for hobby and small-scale poultry keepers — from bird registry to egg production trends."
+msgstr "En gratis flokkbehandler for hobbyhold og småskala fjørfeoppdrettere — fra fugleregister til eggproduksjonstrender."
 
 #: templates/landing.html:18
 msgid "Bird registry"
 msgstr "Fugleregister"
 
 #: templates/landing.html:19
-msgid ""
-"Record ring numbers, species, breed, sex, birth date, and a photo for "
-"each bird. Supports ducks, hens, geese, turkeys, quail, and more."
-msgstr ""
-"Registrer ringnummer, art, rase, kjønn, fødselsdato og bilde for hver "
-"fugl. Støtter ender, høns, gjess, kalkuner, vaktler og mer."
+msgid "Record ring numbers, species, breed, sex, birth date, and a photo for each bird. Supports ducks, hens, geese, turkeys, quail, and more."
+msgstr "Registrer ringnummer, art, rase, kjønn, fødselsdato og bilde for hver fugl. Støtter ender, høns, gjess, kalkuner, vaktler og mer."
 
 #: templates/landing.html:23
 msgid "Daily egg log"
 msgstr "Daglig egglogg"
 
 #: templates/landing.html:24
-msgid ""
-"Log eggs collected, hours of light, and bedding changes across all your "
-"flocks in one quick daily entry. Log hidden stash finds separately."
-msgstr ""
-"Logg innsamlede egg, lystimer og strøskift for alle flokkene dine i én "
-"rask daglig oppføring. Logg gjemtefunn separat."
+msgid "Log eggs collected, hours of light, and bedding changes across all your flocks in one quick daily entry. Log hidden stash finds separately."
+msgstr "Logg innsamlede egg, lystimer og strøskift for alle flokkene dine i én rask daglig oppføring. Logg gjemtefunn separat."
 
 #: templates/landing.html:28
 msgid "Production trends"
 msgstr "Produksjonstrender"
 
 #: templates/landing.html:29
-msgid ""
-"Charts showing egg production over time, 7-day rolling averages, and "
-"correlation with hours of light. Monitor your flock's performance at a "
-"glance."
-msgstr ""
-"Diagrammer som viser eggproduksjon over tid, 7-dagers glidende "
-"gjennomsnitt og korrelasjon med lystimer. Overvåk flokkens ytelse på et "
-"øyeblikk."
+msgid "Charts showing egg production over time, 7-day rolling averages, and correlation with hours of light. Monitor your flock's performance at a glance."
+msgstr "Diagrammer som viser eggproduksjon over tid, 7-dagers glidende gjennomsnitt og korrelasjon med lystimer. Overvåk flokkens ytelse på et øyeblikk."
 
 #: templates/landing.html:34
-msgid ""
-"Plan and track incubation with species presets for chickens, ducks, and "
-"muscovy. Timeline view with lockdown and pip dates, humidity guidance, "
-"and hatch outcome tracking."
-msgstr ""
-"Planlegg og spor rugingen med artsspesifikke innstillinger for høns, "
-"ender og moskusender. Tidslinjvisning med nedlåsings- og hakkingsdatoer, "
-"fuktighetsanbefalinger og oppfølging av klekkingsresultater."
+msgid "Plan and track incubation with species presets for chickens, ducks, and muscovy. Timeline view with lockdown and pip dates, humidity guidance, and hatch outcome tracking."
+msgstr "Planlegg og spor rugingen med artsspesifikke innstillinger for høns, ender og moskusender. Tidslinjvisning med nedlåsings- og hakkingsdatoer, fuktighetsanbefalinger og oppfølging av klekkingsresultater."
 
 #: templates/landing.html:38
 msgid "Bird notes"
@@ -1403,29 +1574,19 @@ msgstr "Fuglenotater"
 
 #: templates/landing.html:39
 msgid "Keep a dated log of observations, health events, and milestones per bird."
-msgstr ""
-"Bevar en datert logg over observasjoner, helsehendelser og milepæler per "
-"fugl."
+msgstr "Bevar en datert logg over observasjoner, helsehendelser og milepæler per fugl."
 
 #: templates/landing.html:43 templates/privacy.html:21
 msgid "Flock sharing"
 msgstr "Flokkdeling"
 
 #: templates/landing.html:44
-msgid ""
-"Share your flock with a partner or helper — read-only or with edit "
-"access. Works for both bird records and hatching plans."
-msgstr ""
-"Del flokken din med en partner eller hjelper — kun visning eller med "
-"redigeringstilgang. Fungerer for både fugleregistre og klekkeplaner."
+msgid "Share your flock with a partner or helper — read-only or with edit access. Works for both bird records and hatching plans."
+msgstr "Del flokken din med en partner eller hjelper — kun visning eller med redigeringstilgang. Fungerer for både fugleregistre og klekkeplaner."
 
 #: templates/landing.html:50
-msgid ""
-"Made for <strong>hobby keepers and small-scale flock owners</strong>. "
-"Free to use, no ads, no fluff."
-msgstr ""
-"Laget for <strong>hobbyhold og små flokkeiere</strong>. Gratis å bruke, "
-"ingen reklame, ingen fyll."
+msgid "Made for <strong>hobby keepers and small-scale flock owners</strong>. Free to use, no ads, no fluff."
+msgstr "Laget for <strong>hobbyhold og små flokkeiere</strong>. Gratis å bruke, ingen reklame, ingen fyll."
 
 #: templates/landing.html:53
 msgid "Create a free account"
@@ -1444,12 +1605,8 @@ msgid "Forgot your password?"
 msgstr "Glemt passordet?"
 
 #: templates/privacy.html:8
-msgid ""
-"RingLog is a free hobby tool run by a single person. This policy explains"
-" what data is stored and how it is used."
-msgstr ""
-"RingLog er et gratis hobbyverktøy drevet av én person. Denne erklæringen "
-"forklarer hvilke data som lagres og hvordan de brukes."
+msgid "RingLog is a free hobby tool run by a single person. This policy explains what data is stored and how it is used."
+msgstr "RingLog er et gratis hobbyverktøy drevet av én person. Denne erklæringen forklarer hvilke data som lagres og hvordan de brukes."
 
 #: templates/privacy.html:10
 msgid "What data we store"
@@ -1460,18 +1617,12 @@ msgid "Your username, e-mail address, and hashed password."
 msgstr "Brukernavn, e-postadresse og hashet passord."
 
 #: templates/privacy.html:13
-msgid ""
-"Bird records you enter: ring numbers, names, species, breed, sex, birth "
-"dates, notes, and photos."
-msgstr ""
-"Fugleregistreringer du legger inn: ringnumre, navn, art, rase, kjønn, "
-"fødselsdatoer, notater og bilder."
+msgid "Bird records you enter: ring numbers, names, species, breed, sex, birth dates, notes, and photos."
+msgstr "Fugleregistreringer du legger inn: ringnumre, navn, art, rase, kjønn, fødselsdatoer, notater og bilder."
 
 #: templates/privacy.html:14
 msgid "Daily egg logs, light hours, and bedding notes you record for your flocks."
-msgstr ""
-"Daglige egglogginger, lystimer og strønotater du registrerer for flokkene"
-" dine."
+msgstr "Daglige egglogginger, lystimer og strønotater du registrerer for flokkene dine."
 
 #: templates/privacy.html:15
 msgid "Hatching plans and incubation records you create."
@@ -1482,63 +1633,36 @@ msgid "How we use your data"
 msgstr "Hvordan vi bruker dataene dine"
 
 #: templates/privacy.html:19
-msgid ""
-"Your data is used solely to provide the RingLog service to you. It is "
-"never sold, shared with third parties, or used for advertising."
-msgstr ""
-"Dataene dine brukes utelukkende for å levere RingLog-tjenesten til deg. "
-"De selges aldri, deles ikke med tredjeparter og brukes ikke til reklame."
+msgid "Your data is used solely to provide the RingLog service to you. It is never sold, shared with third parties, or used for advertising."
+msgstr "Dataene dine brukes utelukkende for å levere RingLog-tjenesten til deg. De selges aldri, deles ikke med tredjeparter og brukes ikke til reklame."
 
 #: templates/privacy.html:22
-msgid ""
-"If you share a flock with another RingLog user, that user will be able to"
-" see — and depending on permissions, edit — the bird records in that "
-"flock. You can revoke access at any time from your settings."
-msgstr ""
-"Hvis du deler en flokk med en annen RingLog-bruker, vil den brukeren "
-"kunne se — og avhengig av tillatelser, redigere — fugleregistreringene i "
-"den flokken. Du kan trekke tilbake tilgang når som helst fra "
-"innstillingene dine."
+msgid "If you share a flock with another RingLog user, that user will be able to see — and depending on permissions, edit — the bird records in that flock. You can revoke access at any time from your settings."
+msgstr "Hvis du deler en flokk med en annen RingLog-bruker, vil den brukeren kunne se — og avhengig av tillatelser, redigere — fugleregistreringene i den flokken. Du kan trekke tilbake tilgang når som helst fra innstillingene dine."
 
 #: templates/privacy.html:24
 msgid "Data retention"
 msgstr "Datalagring"
 
 #: templates/privacy.html:25
-msgid ""
-"You can delete your birds, flocks, and account at any time. Accounts that"
-" have been inactive for more than 6 months may be deleted without prior "
-"notice."
-msgstr ""
-"Du kan slette fugler, flokker og kontoen din når som helst. Kontoer som "
-"har vært inaktive i mer enn 6 måneder kan slettes uten forhåndsvarsel."
+msgid "You can delete your birds, flocks, and account at any time. Accounts that have been inactive for more than 6 months may be deleted without prior notice."
+msgstr "Du kan slette fugler, flokker og kontoen din når som helst. Kontoer som har vært inaktive i mer enn 6 måneder kan slettes uten forhåndsvarsel."
 
 #: templates/privacy.html:27
 msgid "Cookies"
 msgstr "Informasjonskapsler"
 
 #: templates/privacy.html:28
-msgid ""
-"RingLog uses a single session cookie to keep you logged in, and an "
-"optional language preference cookie. No tracking or advertising cookies "
-"are used."
-msgstr ""
-"RingLog bruker én sesjonskapsel for å holde deg innlogget, og en valgfri "
-"språkpreferansekapsel. Ingen sporing eller reklamekapsler brukes."
+msgid "RingLog uses a single session cookie to keep you logged in, and an optional language preference cookie. No tracking or advertising cookies are used."
+msgstr "RingLog bruker én sesjonskapsel for å holde deg innlogget, og en valgfri språkpreferansekapsel. Ingen sporing eller reklamekapsler brukes."
 
 #: templates/privacy.html:30
 msgid "Your rights"
 msgstr "Dine rettigheter"
 
 #: templates/privacy.html:31
-msgid ""
-"You have the right to access, correct, or delete all personal data stored"
-" about you. To request this, contact us by e-mail or simply delete your "
-"account and data directly in the app."
-msgstr ""
-"Du har rett til å få tilgang til, korrigere eller slette alle "
-"personopplysninger som er lagret om deg. For å be om dette, kontakt oss "
-"på e-post eller slett kontoen og dataene dine direkte i appen."
+msgid "You have the right to access, correct, or delete all personal data stored about you. To request this, contact us by e-mail or simply delete your account and data directly in the app."
+msgstr "Du har rett til å få tilgang til, korrigere eller slette alle personopplysninger som er lagret om deg. For å be om dette, kontakt oss på e-post eller slett kontoen og dataene dine direkte i appen."
 
 #: templates/privacy.html:34
 msgid "Questions or requests regarding your data can be sent to"
@@ -1601,39 +1725,43 @@ msgid "Account"
 msgstr "Konto"
 
 #: templates/settings.html:12
-msgid ""
-"Used for password recovery only. Without it we cannot recover a lost "
-"password."
-msgstr ""
-"Brukes kun for passordet-gjenoppretting. Uten det kan vi ikke "
-"gjenopprette et tapt passord."
+msgid "Used for password recovery only. Without it we cannot recover a lost password."
+msgstr "Brukes kun for passordet-gjenoppretting. Uten det kan vi ikke gjenopprette et tapt passord."
 
-#: templates/settings.html:27
+#: templates/settings.html:20
+msgid "Sell eggs with a public waiting list, stock and estimated delivery dates."
+msgstr "Selg egg med offentlig venteliste, lager og estimert leveringsdato."
+
+#: templates/settings.html:21
+msgid "Set up egg sales"
+msgstr "Sett opp eggsalg"
+
+#: templates/settings.html:33
 msgid "Share with user"
 msgstr "Del med bruker"
 
-#: templates/settings.html:28
+#: templates/settings.html:34
 msgid "their username"
 msgstr "deres brukernavn"
 
-#: templates/settings.html:47
+#: templates/settings.html:53
 msgid "Allow ring number re-use for deceased / sold birds"
 msgstr "Tillat gjenbruk av ringnummer for avlivede / solgte fugler"
 
-#: templates/settings.html:67
+#: templates/settings.html:73
 #, python-format
 msgid "Remove access for %(u)s?"
 msgstr "Fjern tilgang for %(u)s?"
 
-#: templates/settings.html:75
+#: templates/settings.html:81
 msgid "Not shared with anyone."
 msgstr "Ikke delt med noen."
 
-#: templates/settings.html:81
+#: templates/settings.html:87
 msgid "You have no flocks yet."
 msgstr "Du har ingen flokker ennå."
 
-#: templates/settings.html:88
+#: templates/settings.html:94
 msgid "Flocks shared with me"
 msgstr "Flokker delt med meg"
 
@@ -1662,11 +1790,345 @@ msgstr "Notat"
 msgid "Add a note…"
 msgstr "Legg til et notat…"
 
-#: templates/view.html:92
+#: templates/sales/queue.html:86 templates/sales/setup.html:90
+#: templates/sales/setup.html:109 templates/view.html:92
 msgid "Add"
 msgstr "Legg til"
 
 #: templates/view.html:97
 msgid "No notes yet."
 msgstr "Ingen notater ennå."
+
+#: templates/sales/_tabs.html:2 templates/sales/queue.html:39
+msgid "Waiting list"
+msgstr "Venteliste"
+
+#: templates/sales/_tabs.html:3
+msgid "Stock, products and settings"
+msgstr "Lager, produkter og innstillinger"
+
+#: templates/sales/_tabs.html:4 templates/sales/setup.html:14
+msgid "Public order page"
+msgstr "Offentlig bestillingsside"
+
+#: templates/sales/order_edit.html:4 templates/sales/public_status.html:18
+#: templates/sales/queue.html:44
+msgid "Order"
+msgstr "Bestilling"
+
+#: templates/sales/order_edit.html:9 templates/sales/public_order.html:64
+#: templates/sales/queue.html:75
+msgid "Phone"
+msgstr "Telefon"
+
+#: templates/sales/order_edit.html:15
+msgid "Delivery place / note"
+msgstr "Leveringssted / merknad"
+
+#: templates/sales/order_edit.html:20 templates/sales/queue.html:83
+msgid "Packaging returned"
+msgstr "Emballasje returneres"
+
+#: templates/sales/order_edit.html:22
+msgid "Estimated date (override)"
+msgstr "Estimert dato (overstyr)"
+
+#: templates/sales/order_edit.html:24
+msgid "Leave blank to calculate automatically."
+msgstr "La stå tom for å beregne automatisk."
+
+#: templates/sales/order_edit.html:25
+msgid "Message from customer"
+msgstr "Melding fra kunden"
+
+#: templates/sales/order_edit.html:26 templates/sales/queue.html:85
+msgid "Private note"
+msgstr "Privat notat"
+
+#: templates/sales/order_edit.html:30
+msgid "Back"
+msgstr "Tilbake"
+
+#: templates/sales/public_order.html:2 templates/sales/public_order.html:6
+#, python-format
+msgid "Eggs from %(seller)s"
+msgstr "Egg fra %(seller)s"
+
+#: templates/sales/public_order.html:10
+msgid "No eggs are for sale right now."
+msgstr "Ingen egg til salgs akkurat nå."
+
+#: templates/sales/public_order.html:13 templates/sales/public_order.html:36
+#: templates/sales/queue.html:68
+msgid "Product"
+msgstr "Produkt"
+
+#: templates/sales/public_order.html:13 templates/sales/setup.html:64
+msgid "Price"
+msgstr "Pris"
+
+#: templates/sales/public_order.html:13 templates/sales/setup.html:64
+msgid "With returned packaging"
+msgstr "Med retur av emballasje"
+
+#: templates/sales/public_order.html:23
+#, python-format
+msgid "%(num)d order in the queue"
+msgid_plural "%(num)d orders in the queue"
+msgstr[0] "%(num)d bestilling i kø"
+msgstr[1] "%(num)d bestillinger i kø"
+
+#: templates/sales/public_order.html:24
+#, python-format
+msgid "estimated time for a new order: %(est)s"
+msgstr "estimert tid for en ny bestilling: %(est)s"
+
+#: templates/sales/public_order.html:32 templates/sales/public_order.html:91
+msgid "Join the waiting list"
+msgstr "Sett deg på ventelisten"
+
+#: templates/sales/public_order.html:44 templates/sales/queue.html:70
+msgid "Quantity (packs)"
+msgstr "Antall (pakker)"
+
+#: templates/sales/public_order.html:50
+msgid "I will return the packaging (lower price where offered)"
+msgstr "Jeg returnerer emballasjen (lavere pris der det tilbys)"
+
+#: templates/sales/public_order.html:68 templates/sales/public_status.html:20
+#: templates/sales/queue.html:9 templates/sales/queue.html:44
+#: templates/sales/queue.html:79
+msgid "Delivery"
+msgstr "Levering"
+
+#: templates/sales/public_order.html:70 templates/sales/public_status.html:21
+#: templates/sales/queue.html:9 templates/sales/queue.html:80
+msgid "Pickup"
+msgstr "Henting"
+
+#: templates/sales/public_order.html:71 templates/sales/public_status.html:21
+#: templates/sales/queue.html:80
+msgid "Delivery at an agreed place"
+msgstr "Levering på avtalt sted"
+
+#: templates/sales/public_order.html:76
+msgid "Where? (for delivery)"
+msgstr "Hvor? (ved levering)"
+
+#: templates/sales/public_order.html:80
+msgid "Message to the seller"
+msgstr "Melding til selgeren"
+
+#: templates/sales/public_order.html:88
+msgid "We send you an email to confirm your order. Your details are only shared with the seller and are used to handle this order."
+msgstr "Vi sender deg en e-post for å bekrefte bestillingen. Opplysningene dine deles bare med selgeren og brukes til å håndtere denne bestillingen."
+
+#: templates/sales/public_sent.html:4
+msgid "Check your email"
+msgstr "Sjekk e-posten din"
+
+#: templates/sales/public_sent.html:5
+#, python-format
+msgid "We have sent a confirmation link to %(email)s. Open it to confirm your place on the waiting list."
+msgstr "Vi har sendt en bekreftelseslenke til %(email)s. Åpne den for å bekrefte plassen din på ventelisten."
+
+#: templates/sales/public_sent.html:6
+msgid "Unconfirmed orders are deleted after 48 hours."
+msgstr "Ubekreftede bestillinger slettes etter 48 timer."
+
+#: templates/sales/public_status.html:4
+#, python-format
+msgid "Your egg order from %(seller)s"
+msgstr "Eggbestillingen din hos %(seller)s"
+
+#: templates/sales/public_status.html:8
+msgid "Not confirmed yet — open the link in the email we sent you."
+msgstr "Ikke bekreftet ennå — åpne lenken i e-posten vi sendte deg."
+
+#: templates/sales/public_status.html:9
+msgid "On the waiting list"
+msgstr "På ventelisten"
+
+#: templates/sales/public_status.html:10
+msgid "Ready!"
+msgstr "Klar!"
+
+#: templates/sales/public_status.html:11 templates/sales/queue.html:12
+#: templates/sales/queue.html:48 templates/sales/queue.html:50
+msgid "Delivered"
+msgstr "Levert"
+
+#: templates/sales/public_status.html:12 templates/sales/queue.html:12
+msgid "Cancelled"
+msgstr "Kansellert"
+
+#: templates/sales/public_status.html:15
+msgid "Place in queue"
+msgstr "Plass i køen"
+
+#: templates/sales/public_status.html:16
+msgid "Estimated"
+msgstr "Estimert"
+
+#: templates/sales/public_status.html:26 templates/sales/queue.html:16
+msgid "Cancel this order?"
+msgstr "Kansellere denne bestillingen?"
+
+#: templates/sales/public_status.html:27
+msgid "Cancel order"
+msgstr "Kanseller bestilling"
+
+#: templates/sales/public_status.html:30
+msgid "Keep this link to check your order later."
+msgstr "Ta vare på denne lenken for å sjekke bestillingen senere."
+
+#: templates/sales/queue.html:8
+msgid "returns packaging"
+msgstr "returnerer emballasje"
+
+#: templates/sales/queue.html:12 templates/sales/queue.html:50
+msgid "Ready"
+msgstr "Klar"
+
+#: templates/sales/queue.html:29
+msgid "Sales are turned off. Customers can't see your order page."
+msgstr "Salget er slått av. Kundene kan ikke se bestillingssiden din."
+
+#: templates/sales/queue.html:34 templates/sales/setup.html:30
+#, python-format
+msgid "%(num)d egg in stock"
+msgid_plural "%(num)d eggs in stock"
+msgstr[0] "%(num)d egg på lager"
+msgstr[1] "%(num)d egg på lager"
+
+#: templates/sales/queue.html:36
+msgid "Set up stock and products first."
+msgstr "Sett opp lager og produkter først."
+
+#: templates/sales/queue.html:39
+msgid "Ready for delivery"
+msgstr "Klar til levering"
+
+#: templates/sales/queue.html:39
+msgid "Delivered and cancelled (last 30 days)"
+msgstr "Levert og kansellert (siste 30 dager)"
+
+#: templates/sales/queue.html:44
+msgid "Customer"
+msgstr "Kunde"
+
+#: templates/sales/queue.html:48
+msgid "Back to queue"
+msgstr "Tilbake i køen"
+
+#: templates/sales/queue.html:52
+msgid "Undo delivery"
+msgstr "Angre levering"
+
+#: templates/sales/queue.html:65
+msgid "Add order manually"
+msgstr "Legg til bestilling manuelt"
+
+#: templates/sales/setup.html:12
+msgid "Sell eggs (show the public order page)"
+msgstr "Selg egg (vis den offentlige bestillingssiden)"
+
+#: templates/sales/setup.html:15
+msgid "Text on the order page"
+msgstr "Tekst på bestillingssiden"
+
+#: templates/sales/setup.html:16
+msgid "E.g. where you are, pickup times, payment"
+msgstr "F.eks. hvor du holder til, hentetider, betaling"
+
+#: templates/sales/setup.html:17
+msgid "Contact info for customers"
+msgstr "Kontaktinfo til kunder"
+
+#: templates/sales/setup.html:18
+msgid "Sent to the customer when the eggs are ready, e.g. phone number and pickup address"
+msgstr "Sendes til kunden når eggene er klare, f.eks. telefonnummer og henteadresse"
+
+#: templates/sales/setup.html:21
+msgid "Email me when someone joins or leaves the waiting list"
+msgstr "Send meg e-post når noen setter seg på eller går ut av ventelisten"
+
+#: templates/sales/setup.html:23
+msgid "Add an email address in Settings to get notifications."
+msgstr "Legg inn e-postadresse under Innstillinger for å få varsler."
+
+#: templates/sales/setup.html:34
+msgid "Add eggs"
+msgstr "Legg til egg"
+
+#: templates/sales/setup.html:36
+msgid "or set stock to"
+msgstr "eller sett lageret til"
+
+#: templates/sales/setup.html:38
+msgid "Update stock"
+msgstr "Oppdater lager"
+
+#: templates/sales/setup.html:40
+#, python-format
+msgid "Suggested: %(n)d saleable eggs logged since the last addition."
+msgstr "Forslag: %(n)d salgbare egg logget siden forrige påfyll."
+
+#: templates/sales/setup.html:41
+#, python-format
+msgid "Production: about %(rate)s saleable eggs per day."
+msgstr "Produksjon: ca. %(rate)s salgbare egg per dag."
+
+#: templates/sales/setup.html:42
+msgid "Negative numbers remove eggs."
+msgstr "Negative tall trekker fra egg."
+
+#: templates/sales/setup.html:50
+#, python-format
+msgid "Saleable share of logged eggs (%%)"
+msgstr "Andel salgbare av loggede egg (%%)"
+
+#: templates/sales/setup.html:53
+msgid "Flocks that produce these eggs"
+msgstr "Flokker som legger disse eggene"
+
+#: templates/sales/setup.html:62
+msgid "Products"
+msgstr "Produkter"
+
+#: templates/sales/setup.html:64
+msgid "Eggs per pack"
+msgstr "Egg per pakke"
+
+#: templates/sales/setup.html:64
+msgid "Active"
+msgstr "Aktiv"
+
+#: templates/sales/setup.html:77
+msgid "Delete this product?"
+msgstr "Slette dette produktet?"
+
+#: templates/sales/setup.html:83
+msgid "e.g. Duck eggs, 15"
+msgstr "f.eks. Andeegg, 15"
+
+#: templates/sales/setup.html:94
+msgid "Leave \"with returned packaging\" blank if you don't offer a discount for returned packaging."
+msgstr "La «med retur av emballasje» stå tom hvis du ikke gir rabatt for returnert emballasje."
+
+#: templates/sales/setup.html:96
+msgid "Delete this stock and its products?"
+msgstr "Slette dette lageret og produktene?"
+
+#: templates/sales/setup.html:98
+msgid "Delete stock"
+msgstr "Slett lager"
+
+#: templates/sales/setup.html:104
+msgid "New stock"
+msgstr "Nytt lager"
+
+#: templates/sales/setup.html:105
+msgid "One stock per kind of egg, e.g. \"Duck eggs\" and \"Hen eggs\". Products (pack sizes) draw from the same stock."
+msgstr "Ett lager per type egg, f.eks. «Andeegg» og «Hønseegg». Produktene (pakningsstørrelser) trekker fra samme lager."
 
