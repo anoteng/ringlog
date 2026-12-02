@@ -325,7 +325,8 @@ def change_status(order, new, by_customer=False):
         db.commit()
         raise SalesError(_("The order was changed in the meantime. Reload and try again."))
     if (current["vipps_ref"] and new in ("delivered", "waiting", "cancelled")
-            and current["vipps_state"] not in FINAL_EMPTY_STATES):
+            and current["vipps_state"] not in FINAL_EMPTY_STATES
+            and not _stale_test_payment(current)):
         try:
             _settle_payment({**order, **current}, new)
         except (vipps.VippsError, SalesError) as e:
@@ -508,6 +509,14 @@ def _payment_client(o):
         raise SalesError(_("The Vipps keys used for this payment are no longer set up. "
                            "Handle the payment in the Vipps portal."))
     return vipps.Client.from_row(row)
+
+
+def _stale_test_payment(o):
+    """A payment made with test keys after the seller switched to production: no real money, skip it."""
+    if o["vipps_env"] != "test":
+        return False
+    row = vipps_row(o["seller_id"])
+    return not row or row["env"] != "test"
 
 
 def order_amount(o):
