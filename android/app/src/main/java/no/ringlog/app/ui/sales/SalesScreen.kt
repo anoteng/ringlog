@@ -247,13 +247,23 @@ private fun OrderRow(o: SalesOrder, onClick: () -> Unit) {
         headlineContent = { Text(o.customer_name) },
         supportingContent = {
             val returnsText = if (o.returns_packaging) " · " + stringResource(R.string.returns_short) else ""
-            Text("${o.quantity} × ${o.product_name} · ${formatKr(o.amount)}$returnsText")
+            Column {
+                Text("${o.quantity} × ${o.product_name} · ${formatKr(o.amount)}$returnsText")
+                o.payment_label?.takeIf { it.isNotEmpty() }?.let { PaymentText(o, it) }
+            }
         },
         trailingContent = {
             Text(if (o.status == "waiting") estLabel(o.est_date) else statusLabel(o.status),
                  style = MaterialTheme.typography.bodySmall)
         },
     )
+}
+
+@Composable
+private fun PaymentText(o: SalesOrder, label: String) {
+    val ok = o.payment == "reserved" || o.payment == "paid"
+    Text(label, style = MaterialTheme.typography.bodySmall,
+         color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -362,6 +372,7 @@ private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, onDismi
         ) {
             Text(o.customer_name, style = MaterialTheme.typography.titleLarge)
             Text("${o.quantity} × ${o.product_name} · ${formatKr(o.amount)}", style = MaterialTheme.typography.bodyLarge)
+            o.payment_label?.takeIf { it.isNotEmpty() }?.let { PaymentText(o, it) }
             Text(statusLabel(o.status) +
                  (if (o.status == "waiting") " · #${o.position ?: "-"} · " +
                      stringResource(R.string.estimated, estLabel(o.est_date)) else ""),

@@ -28,6 +28,60 @@
     </form>
 </div>
 
+{% if settings.vipps_allowed %}
+<div class="card">
+    <h3 style="margin-bottom:0.5rem;">Vipps</h3>
+    <p style="font-size:0.9rem; color:#555; margin-bottom:0.75rem;">
+        {{ _('When an order is ready, the customer can pay with Vipps on the order page. The amount is only reserved, and is charged when you mark the order as delivered. If the order is cancelled or put back in the queue, the reservation is released.') }}
+    </p>
+    {% if vipps_cfg %}
+    <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+        {% if vipps_cfg.verified_at %}<span class="badge chicken">{{ _('Connected') }}</span>
+        {% else %}<span class="badge dead">{{ _('Not connected') }}</span>{% endif %}
+        {{ _('Test environment') if vipps_cfg.env == 'test' else _('Production') }} · MSN {{ vipps_cfg.msn }}
+        {% if vipps_cfg.last_error %}<br><small style="color:#c0392b;">{{ vipps_cfg.last_error }}</small>{% endif %}
+    </p>
+    {% endif %}
+    <form method="post" autocomplete="off">
+        <input type="hidden" name="action" value="vipps">
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Environment') }}</label>
+                <select name="env">
+                    <option value="test">{{ _('Test environment') }}</option>
+                    <option value="prod" {{ 'selected' if vipps_cfg and vipps_cfg.env == 'prod' }}>{{ _('Production') }}</option>
+                </select></div>
+            <div class="form-group"><label>{{ _('Merchant serial number (MSN)') }}</label>
+                <input type="text" name="msn" inputmode="numeric" maxlength="10" value="{{ vipps_cfg.msn if vipps_cfg else '' }}" required></div>
+        </div>
+        <div class="form-group"><label>client_id</label>
+            <input type="text" name="client_id" maxlength="100" value="{{ vipps_cfg.client_id if vipps_cfg else '' }}" required></div>
+        <div class="form-row">
+            <div class="form-group"><label>client_secret</label>
+                <input type="password" name="client_secret" autocomplete="new-password" placeholder="{{ _('Saved — leave blank to keep') if vipps_cfg else '' }}" {{ '' if vipps_cfg else 'required' }}></div>
+            <div class="form-group"><label>Ocp-Apim-Subscription-Key</label>
+                <input type="password" name="subscription_key" autocomplete="new-password" placeholder="{{ _('Saved — leave blank to keep') if vipps_cfg else '' }}" {{ '' if vipps_cfg else 'required' }}></div>
+        </div>
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="pay_enabled" name="pay_enabled" {{ 'checked' if vipps_cfg and vipps_cfg.pay_enabled }}>
+            <label for="pay_enabled" style="font-weight:normal;">{{ _('Let customers pay with Vipps') }}</label>
+        </div>
+        <p style="font-size:0.85rem; color:#666; margin-bottom:1rem;">
+            {{ _('Find the keys in the Vipps business portal under "For developers". The keys are stored encrypted and are never shown again.') }}
+        </p>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Save and test') }}</button>
+    </form>
+    {% if vipps_cfg %}
+    <div class="actions" style="margin-top:0.75rem;">
+        <form method="post" class="inline"><input type="hidden" name="action" value="vipps_check">
+            <button type="submit" class="btn btn-sm" style="background:#eee;">{{ _('Test connection') }}</button></form>
+        <form method="post" class="inline" onsubmit="return confirm('{{ _('Remove the Vipps keys?') }}');">
+            <input type="hidden" name="action" value="vipps_delete">
+            <button type="submit" class="btn btn-danger btn-sm">{{ _('Remove keys') }}</button></form>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
 {% for p in pools %}
 <div class="card">
     <h3 style="margin-bottom:0.75rem;">{{ p.name }} — {{ ngettext('%(num)d egg in stock', '%(num)d eggs in stock', p.stock) }}</h3>

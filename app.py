@@ -77,6 +77,9 @@ class _Conn:
     def commit(self):
         self._c.commit()
 
+    def rollback(self):
+        self._c.rollback()
+
     def close(self):
         self._c.close()
 

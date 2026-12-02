@@ -17,10 +17,17 @@
         {% endif %}
         <dt>{{ _('Order') }}</dt><dd>{{ o.quantity }} × {{ o.product_name }} — {{ (o.quantity * o.unit_price)|kr }}</dd>
         {% if o.returns_packaging %}<dt></dt><dd>{{ _('Packaging will be returned.') }}</dd>{% endif %}
+        {% if pay_label(o) %}<dt>{{ _('Payment') }}</dt><dd>{{ pay_label(o) }}</dd>{% endif %}
         <dt>{{ _('Delivery') }}</dt>
         <dd>{{ _('Pickup') if o.delivery == 'pickup' else _('Delivery at an agreed place') }}{% if o.delivery_note %} ({{ o.delivery_note }}){% endif %}</dd>
     </dl>
     {% if contact %}<p style="white-space:pre-line; margin-bottom:1rem;">{{ contact }}</p>{% endif %}
+    {% if can_pay %}
+    <form method="post" action="{{ url_for('sales.public_pay', token=o.token) }}" style="margin-bottom:1rem;">
+        <button type="submit" class="btn" style="background:#ff5b24; color:white;">{{ _('Pay %(amount)s with Vipps', amount=(o.quantity * o.unit_price)|kr) }}</button>
+        <p style="font-size:0.85rem; color:#666; margin-top:0.4rem;">{{ _('The amount is only reserved, and is charged when you receive the eggs.') }}</p>
+    </form>
+    {% endif %}
     {% if o.status in ('unconfirmed', 'waiting', 'ready') %}
     <form method="post" action="{{ url_for('sales.public_cancel', token=o.token) }}"
           onsubmit="return confirm('{{ _('Cancel this order?') }}');">

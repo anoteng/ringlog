@@ -17,6 +17,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, g, fla
 from flask_babel import gettext as _, force_locale, format_date
 
 import app as core
+import vipps
 
 bp = Blueprint("sales", __name__)
 
@@ -318,10 +319,18 @@ def change_status(order, new, by_customer=False):
         raise SalesError(_("That status change isn't possible."))
     db = core.get_db()
     pool = db.execute("SELECT * FROM sales_pools WHERE id=? FOR UPDATE", (order["pool_id"],)).fetchone()
-    current = db.execute("SELECT status FROM sales_orders WHERE id=? FOR UPDATE", (order["id"],)).fetchone()
+    current = db.execute("SELECT * FROM sales_orders WHERE id=? FOR UPDATE", (order["id"],)).fetchone()
     if current["status"] != old:  # changed by someone else meanwhile (e.g. double click)
         db.commit()
         raise SalesError(_("The order was changed in the meantime. Reload and try again."))
+    if (current["vipps_ref"] and new in ("delivered", "waiting", "cancelled")
+            and current["vipps_state"] not in FINAL_EMPTY_STATES):
+        try:
+            _settle_payment({**order, **current}, new)
+        except (vipps.VippsError, SalesError) as e:
+            db.rollback()
+            core.app.logger.warning("vipps settle order %s -> %s failed: %s", order["id"], new, e)
+            raise SalesError(_("Vipps: %(error)s. The order was not changed.", error=str(e)))
     if (old, new) in TAKES_STOCK:
         if pool["stock"] < order["eggs"]:
             db.commit()
@@ -434,6 +443,10 @@ def _notify(o, old, new, by_customer):
     with force_locale(o["lang"]):
         if new == "ready" and old == "waiting":
             contact = settings["contact_info"] or ""
+            if pay_client(seller["id"]) and order_amount(o) >= 100:
+                contact = (contact + "\n\n" + _(
+                    "You can pay with Vipps on the order page. The amount is only reserved, "
+                    "and is charged when you receive the eggs.")).strip()
             _send(o["customer_email"], _("Your eggs from %(seller)s are ready", seller=seller["name"]),
                   _("Hi %(name)s,\n\nYour eggs are ready.\n\n%(summary)s\n\n%(contact)s\n\n"
                     "Order status: %(url)s\n\n— RingLog",
@@ -443,6 +456,180 @@ def _notify(o, old, new, by_customer):
             _send(o["customer_email"], _("Your egg order from %(seller)s was cancelled", seller=seller["name"]),
                   _("Hi %(name)s,\n\n%(seller)s has cancelled your order.\n\n%(summary)s\n\n— RingLog",
                     name=o["customer_name"], seller=seller["name"], summary=_order_summary(o)))
+
+
+# ---------------------------------------------------------------------------
+# Vipps ePayment: the customer reserves when the order is ready; the amount is
+# captured when the seller marks it delivered, released if it goes back to the
+# queue, and released/refunded if it is cancelled.
+# ---------------------------------------------------------------------------
+
+FINAL_EMPTY_STATES = ("ABORTED", "EXPIRED", "TERMINATED")  # nothing to capture/cancel
+
+
+def webhook_url(user_id):
+    return f"{BASE_URL}/egg/vipps/webhook/{user_id}"
+
+
+def vipps_row(user_id):
+    return core.get_db().execute("SELECT * FROM sales_vipps WHERE user_id=?", (user_id,)).fetchone()
+
+
+def pay_client(user_id):
+    """Client for taking new payments, or None if the seller can't take Vipps payments."""
+    if not settings_for(user_id)["vipps_allowed"]:
+        return None
+    row = vipps_row(user_id)
+    if not row or not row["pay_enabled"] or not row["verified_at"]:
+        return None
+    try:
+        return vipps.Client.from_row(row)
+    except vipps.VippsError:
+        return None
+
+
+def _payment_client(o):
+    """Client for handling an existing payment (works even if new payments are turned off)."""
+    row = vipps_row(o["seller_id"])
+    if not row or row["env"] != o["vipps_env"]:
+        raise SalesError(_("The Vipps keys used for this payment are no longer set up. "
+                           "Handle the payment in the Vipps portal."))
+    return vipps.Client.from_row(row)
+
+
+def order_amount(o):
+    return o["quantity"] * o["unit_price"]
+
+
+def pay_uncaptured(o):
+    return max(o["vipps_authorized"] - o["vipps_captured"] - o["vipps_cancelled"], 0)
+
+
+def pay_status(o):
+    """None, or one of pending, reserved, paid, refunded, released, failed."""
+    if not o.get("vipps_ref"):
+        return None
+    if o["vipps_captured"]:
+        return "refunded" if o["vipps_refunded"] >= o["vipps_captured"] else "paid"
+    if o["vipps_state"] == "AUTHORIZED":
+        return "reserved" if pay_uncaptured(o) > 0 else "released"
+    if o["vipps_state"] == "CREATED":
+        return "pending"
+    return "failed"
+
+
+@bp.app_template_global()
+def pay_label(o):
+    st = pay_status(o)
+    return {
+        None: "",
+        "pending": _("Vipps payment started"),
+        "reserved": _("%(amount)s reserved in Vipps", amount=fmt_kr(pay_uncaptured(o))),
+        "paid": _("%(amount)s paid with Vipps", amount=fmt_kr(o["vipps_captured"] - o["vipps_refunded"])),
+        "refunded": _("Refunded in Vipps"),
+        "released": _("Vipps reservation released"),
+        "failed": _("Vipps payment not completed"),
+    }[st]
+
+
+def _store_payment(order_id, agg):
+    core.get_db().execute(
+        """UPDATE sales_orders SET vipps_state=?, vipps_authorized=?, vipps_captured=?,
+                  vipps_cancelled=?, vipps_refunded=? WHERE id=?""",
+        (agg["state"], agg["authorized"], agg["captured"], agg["cancelled"], agg["refunded"], order_id))
+
+
+def refresh_payment(o):
+    """Fetch the payment's state from Vipps and store it. Returns the updated order."""
+    if not o["vipps_ref"]:
+        return o
+    agg = vipps.aggregates(_payment_client(o).get_payment(o["vipps_ref"]))
+    _store_payment(o["id"], agg)
+    core.get_db().commit()
+    return own_order(o["id"], o["seller_id"])
+
+
+def _settle_payment(o, new):
+    """Capture, release or refund the order's payment for a status change. Raises on failure."""
+    client = _payment_client(o)
+    ref = o["vipps_ref"]
+    agg = vipps.aggregates(client.get_payment(ref))
+    captured_before, take = agg["captured"], 0
+    if agg["state"] == "CREATED":
+        client.cancel(ref)  # customer is mid-payment: stop it so it can't be authorized later
+    elif agg["state"] == "AUTHORIZED":
+        uncaptured = agg["authorized"] - agg["captured"] - agg["cancelled"]
+        if new == "delivered":
+            take = min(max(order_amount(o) - agg["captured"], 0), uncaptured)
+            if take > 0:
+                client.capture(ref, take)
+            if uncaptured - take > 0:
+                client.cancel(ref)  # e.g. packaging returned: release the difference
+        elif new in ("waiting", "cancelled") and uncaptured > 0:
+            client.cancel(ref)
+        if new == "cancelled" and agg["captured"] - agg["refunded"] > 0:
+            client.refund(ref, agg["captured"] - agg["refunded"])
+    final = vipps.aggregates(client.get_payment(ref))
+    if take and final["captured"] < captured_before + take:
+        raise vipps.VippsError("capture not confirmed")
+    _store_payment(o["id"], final)
+
+
+def save_vipps(user_id, f):
+    row = vipps_row(user_id)
+    env = "prod" if f.get("env") == "prod" else "test"
+    msn = re.sub(r"\D", "", f.get("msn") or "")[:10]
+    client_id = _clean(f.get("client_id"), 100)
+    secret, sub_key = (f.get("client_secret") or "").strip(), (f.get("subscription_key") or "").strip()
+    secret_enc = vipps.encrypt(secret) if secret else (row["client_secret"] if row else None)
+    sub_key_enc = vipps.encrypt(sub_key) if sub_key else (row["subscription_key"] if row else None)
+    if not (msn and client_id and secret_enc and sub_key_enc):
+        raise SalesError(_("Fill in all the Vipps keys."))
+    db = core.get_db()
+    db.execute(
+        """INSERT INTO sales_vipps (user_id, env, msn, client_id, client_secret, subscription_key, pay_enabled)
+           VALUES (?,?,?,?,?,?,?)
+           ON DUPLICATE KEY UPDATE env=VALUES(env), msn=VALUES(msn), client_id=VALUES(client_id),
+               client_secret=VALUES(client_secret), subscription_key=VALUES(subscription_key),
+               pay_enabled=VALUES(pay_enabled), verified_at=NULL""",
+        (user_id, env, msn, client_id, secret_enc, sub_key_enc, 1 if f.get("pay_enabled") else 0))
+    db.commit()
+    check_vipps(user_id)
+
+
+def check_vipps(user_id):
+    """Get an access token and (re)register the webhook. Stores the result; raises SalesError on failure."""
+    db = core.get_db()
+    vipps._token_cache.clear()
+    try:
+        client = vipps.Client.from_row(vipps_row(user_id))
+        client.access_token()
+        url = webhook_url(user_id)
+        for w in client.list_webhooks():
+            if w.get("url") == url:
+                client.delete_webhook(w["id"])
+        hook = client.register_webhook(url)
+    except vipps.VippsError as e:
+        db.execute("UPDATE sales_vipps SET verified_at=NULL, last_error=? WHERE user_id=?",
+                   (str(e)[:500], user_id))
+        db.commit()
+        raise SalesError(_("Vipps answered: %(error)s", error=str(e)))
+    db.execute("""UPDATE sales_vipps SET verified_at=NOW(), last_error=NULL, webhook_id=?, webhook_secret=?
+                  WHERE user_id=?""", (hook["id"], vipps.encrypt(hook["secret"]), user_id))
+    db.commit()
+
+
+def delete_vipps(user_id):
+    row = vipps_row(user_id)
+    if not row:
+        return
+    try:
+        if row["webhook_id"]:
+            vipps.Client.from_row(row).delete_webhook(row["webhook_id"])
+    except vipps.VippsError:
+        pass
+    core.get_db().execute("DELETE FROM sales_vipps WHERE user_id=?", (user_id,))
+    core.get_db().commit()
 
 
 # ---------------------------------------------------------------------------
@@ -560,7 +747,10 @@ def public_status(token):
     seller = _seller(o)
     q = order_queue_info(o) if o["status"] == "waiting" else {}
     contact = settings_for(seller["id"])["contact_info"] if o["status"] == "ready" else None
-    return render_template("sales/public_status.html", o=o, seller=seller, q=q, contact=contact)
+    can_pay = (o["status"] == "ready" and pay_status(o) not in ("reserved", "paid")
+               and order_amount(o) >= 100 and pay_client(seller["id"]) is not None)
+    return render_template("sales/public_status.html", o=o, seller=seller, q=q, contact=contact,
+                           can_pay=can_pay)
 
 
 @bp.route("/egg/o/<token>/confirm")
@@ -579,6 +769,93 @@ def public_cancel(token):
         change_status(o, "cancelled", by_customer=True)
         flash(_("Your order has been cancelled."), "success")
     return redirect(url_for("sales.public_status", token=token))
+
+
+@bp.route("/egg/o/<token>/pay", methods=["POST"])
+def public_pay(token):
+    o = _order_by_token(token)
+    client = pay_client(o["seller_id"])
+    back = redirect(url_for("sales.public_status", token=token))
+    if o["status"] != "ready" or not client:
+        flash(_("Vipps payment isn't available for this order."), "error")
+        return back
+    if o["vipps_ref"]:
+        try:
+            o = refresh_payment(o)
+        except (vipps.VippsError, SalesError) as e:
+            core.app.logger.warning("vipps refresh %s failed: %s", o["vipps_ref"], e)
+        st = pay_status(o)
+        if st in ("reserved", "paid"):
+            flash(_("This order is already paid."), "success")
+            return back
+        if st == "pending":
+            try:
+                client.cancel(o["vipps_ref"])
+            except vipps.VippsError:
+                pass
+    amount = order_amount(o)
+    if amount < 100:
+        flash(_("Vipps payment isn't available for this order."), "error")
+        return back
+    ref = f"rl{o['id']}-{secrets.token_hex(6)}"
+    desc = f"{o['quantity']} x {o['product_name']} - {_seller(o)['name']}"
+    try:
+        r = client.create_payment(ref, amount, desc, order_url(token) + "/paid")
+    except vipps.VippsError as e:
+        core.app.logger.warning("vipps create payment for order %s failed: %s", o["id"], e)
+        flash(_("Vipps isn't available right now. Please try again later."), "error")
+        return back
+    db = core.get_db()
+    db.execute("""UPDATE sales_orders SET vipps_ref=?, vipps_env=?, vipps_state='CREATED', vipps_authorized=0,
+                  vipps_captured=0, vipps_cancelled=0, vipps_refunded=0 WHERE id=?""",
+               (ref, client.env, o["id"]))
+    db.commit()
+    return redirect(r["redirectUrl"])
+
+
+@bp.route("/egg/o/<token>/paid")
+def public_paid(token):
+    """Vipps sends the customer back here after the payment screen."""
+    o = _order_by_token(token)
+    try:
+        o = refresh_payment(o)
+    except (vipps.VippsError, SalesError) as e:
+        core.app.logger.warning("vipps refresh for order %s failed: %s", o["id"], e)
+    st = pay_status(o)
+    if st == "reserved":
+        flash(_("Payment reserved. The amount is charged when you receive the eggs."), "success")
+    elif st == "pending":
+        flash(_("Waiting for confirmation from Vipps. Reload the page in a moment."), "success")
+    elif st == "failed":
+        flash(_("The payment was not completed."), "error")
+    return redirect(url_for("sales.public_status", token=token))
+
+
+@bp.route("/egg/vipps/webhook/<int:user_id>", methods=["POST"])
+def vipps_webhook(user_id):
+    row = vipps_row(user_id)
+    if not row or not row["webhook_secret"]:
+        return "", 404
+    body = request.get_data()
+    path = request.full_path.rstrip("?")
+    try:
+        secret = vipps.decrypt(row["webhook_secret"])
+    except vipps.VippsError:
+        return "", 500
+    hosts = {request.host, BASE_URL.split("://", 1)[-1]}
+    if not any(vipps.verify_webhook(secret, "POST", path, h, request.headers, body) for h in hosts):
+        core.app.logger.warning("vipps webhook for user %s: bad signature", user_id)
+        return "", 401
+    ref = (request.get_json(silent=True) or {}).get("reference")
+    o = core.get_db().execute(ORDER_SELECT + " WHERE o.vipps_ref=? AND o.seller_id=?",
+                              (ref, user_id)).fetchone() if ref else None
+    if o:
+        try:
+            refresh_payment(o)
+        except (vipps.VippsError, SalesError) as e:
+            core.app.logger.warning("vipps webhook refresh %s failed: %s", ref, e)
+            return "", 503  # Vipps retries
+    return "", 204
 
 
 # ---------------------------------------------------------------------------
@@ -744,6 +1021,18 @@ def setup():
                     db.commit()
                 except pymysql.IntegrityError:
                     raise SalesError(_("This product has orders and can't be deleted. Deactivate it instead."))
+            elif action in ("vipps", "vipps_check", "vipps_delete"):
+                if not settings_for(uid)["vipps_allowed"]:
+                    abort(403)
+                if action == "vipps":
+                    save_vipps(uid, f)
+                    flash(_("Vipps keys saved and verified."), "success")
+                elif action == "vipps_check":
+                    check_vipps(uid)
+                    flash(_("The connection to Vipps works."), "success")
+                else:
+                    delete_vipps(uid)
+                    flash(_("Vipps keys removed."), "success")
         except (ValueError, TypeError):
             flash(_("Invalid number."), "error")
         except SalesError as e:
@@ -756,7 +1045,7 @@ def setup():
         p["suggested"] = suggested_add(p)
     return render_template("sales/setup.html", settings=settings_for(uid), pools=pools,
                            flocks=flocks_for_pools(uid), public_url=public_url(g.user["username"]),
-                           kr_input=kr_input)
+                           kr_input=kr_input, vipps_cfg=vipps_row(uid))
 
 
 # ---------------------------------------------------------------------------
@@ -784,6 +1073,9 @@ def _order_json(o):
         "cancelled_at": _iso(o["cancelled_at"]),
         "position": o.get("position"), "est_date": _iso(o.get("est")),
         "est_override": _iso(o["est_override"]),
+        "payment": pay_status(o), "payment_label": pay_label(o),
+        "pay_reserved": pay_uncaptured(o) if o["vipps_ref"] else 0,
+        "pay_captured": o["vipps_captured"] - o["vipps_refunded"],
     }
 
 

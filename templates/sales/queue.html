@@ -5,7 +5,8 @@
     <td><a href="{{ url_for('sales.order_edit', order_id=o.id) }}">{{ o.customer_name }}</a>
         {% if o.customer_phone %}<br><small><a href="tel:{{ o.customer_phone }}">{{ o.customer_phone }}</a></small>{% endif %}
         {% if o.customer_email %}<br><small>{{ o.customer_email }}</small>{% endif %}</td>
-    <td>{{ o.quantity }} × {{ o.product_name }}<br><small>{{ (o.quantity * o.unit_price)|kr }}{% if o.returns_packaging %} · {{ _('returns packaging') }}{% endif %}</small></td>
+    <td>{{ o.quantity }} × {{ o.product_name }}<br><small>{{ (o.quantity * o.unit_price)|kr }}{% if o.returns_packaging %} · {{ _('returns packaging') }}{% endif %}</small>
+        {% if pay_label(o) %}<br><small style="color:{{ '#155724' if o.vipps_captured or o.vipps_state == 'AUTHORIZED' else '#888' }};">{{ pay_label(o) }}</small>{% endif %}</td>
     <td><small>{{ _('Pickup') if o.delivery == 'pickup' else _('Delivery') }}{% if o.delivery_note %}: {{ o.delivery_note }}{% endif %}</small>
         {% if o.customer_note %}<br><small title="{{ o.customer_note }}">«{{ o.customer_note|truncate(40) }}»</small>{% endif %}
         {% if o.seller_note %}<br><small style="color:#888;">{{ o.seller_note|truncate(40) }}</small>{% endif %}</td>

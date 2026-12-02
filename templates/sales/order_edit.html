@@ -2,6 +2,8 @@
 {% block content %}
 <div class="card">
     <h2 style="margin-bottom:1rem;">{{ _('Order') }} #{{ o.id }} — {{ o.quantity }} × {{ o.product_name }}</h2>
+    {% if pay_label(o) %}<p style="margin-bottom:1rem;"><strong>{{ _('Payment') }}:</strong> {{ pay_label(o) }}
+        {% if o.vipps_ref %}<small style="color:#888;">({{ o.vipps_ref }})</small>{% endif %}</p>{% endif %}
     <form method="post">
         <div class="form-row">
             <div class="form-group"><label>{{ _('Name') }}</label>

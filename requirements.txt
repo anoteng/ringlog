@@ -4,3 +4,4 @@ PyMySQL
 python-dotenv
 Flask-Babel
 Pillow
+cryptography

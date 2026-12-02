@@ -219,6 +219,10 @@ data class SalesOrder(
     val position: Int?,
     val est_date: String?,
     val est_override: String?,
+    val payment: String? = null,        // pending, reserved, paid, refunded, released, failed
+    val payment_label: String? = null,  // localized by the server
+    val pay_reserved: Int = 0,
+    val pay_captured: Int = 0,
 )
 
 data class SalesResponse(
