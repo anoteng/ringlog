@@ -297,6 +297,7 @@ private fun StockDialog(pool: SalesPool, onDismiss: () -> Unit, onSave: (Int?, I
 @Composable
 private fun SettingsDialog(settings: SalesSettings, onDismiss: () -> Unit, onSave: (SalesSettingsRequest) -> Unit) {
     var enabled by remember { mutableStateOf(settings.enabled) }
+    var shopName by remember { mutableStateOf(settings.shop_name) }
     var intro by remember { mutableStateOf(settings.intro) }
     var contact by remember { mutableStateOf(settings.contact_info) }
     var notify by remember { mutableStateOf(settings.notify) }
@@ -309,6 +310,9 @@ private fun SettingsDialog(settings: SalesSettings, onDismiss: () -> Unit, onSav
                     Text(stringResource(R.string.sales_enable), Modifier.weight(1f))
                     Switch(checked = enabled, onCheckedChange = { enabled = it })
                 }
+                OutlinedTextField(shopName, { shopName = it }, label = { Text(stringResource(R.string.seller_name)) },
+                                  supportingText = { Text(stringResource(R.string.seller_name_hint)) },
+                                  singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(intro, { intro = it }, label = { Text(stringResource(R.string.order_page_text)) },
                                   minLines = 3, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(contact, { contact = it }, label = { Text(stringResource(R.string.contact_info)) },
@@ -321,7 +325,7 @@ private fun SettingsDialog(settings: SalesSettings, onDismiss: () -> Unit, onSav
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(SalesSettingsRequest(enabled, intro, contact, notify)) }) {
+            TextButton(onClick = { onSave(SalesSettingsRequest(enabled, shopName, intro, contact, notify)) }) {
                 Text(stringResource(R.string.save))
             }
         },

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="card">
-    <h2 style="margin-bottom:1rem;">{{ _('Your egg order from %(seller)s', seller=seller.username) }}</h2>
+    <h2 style="margin-bottom:1rem;">{{ _('Your egg order from %(seller)s', seller=seller.name) }}</h2>
     <dl class="detail-grid" style="margin-bottom:1rem;">
         <dt>{{ _('Status') }}</dt>
         <dd>

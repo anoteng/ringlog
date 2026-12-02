@@ -167,6 +167,7 @@ data class ErrorResponse(val error: String)
 
 data class SalesSettings(
     val enabled: Boolean,
+    val shop_name: String = "",
     val intro: String,
     val contact_info: String,
     val notify: Boolean,
@@ -229,6 +230,7 @@ data class SalesResponse(
 
 data class SalesSettingsRequest(
     val enabled: Boolean? = null,
+    val shop_name: String? = null,
     val intro: String? = null,
     val contact_info: String? = null,
     val notify: Boolean? = null,

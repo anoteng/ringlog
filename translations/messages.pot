@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 16:59+0000\n"
+"POT-Creation-Date: 2026-12-02 10:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -256,7 +256,7 @@ msgstr ""
 msgid "week %(week)d (about %(date)s)"
 msgstr ""
 
-#: sales.py:279 sales.py:861 sales.py:879
+#: sales.py:279 sales.py:869 sales.py:887
 msgid "Not found."
 msgstr ""
 
@@ -290,12 +290,12 @@ msgstr ""
 msgid "delivery at an agreed place"
 msgstr ""
 
-#: sales.py:406
+#: sales.py:411
 #, python-format
 msgid "Confirm your egg order from %(seller)s"
 msgstr ""
 
-#: sales.py:407
+#: sales.py:412
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -312,12 +312,12 @@ msgid ""
 "— RingLog"
 msgstr ""
 
-#: sales.py:419
+#: sales.py:424
 #, python-format
 msgid "New egg order from %(name)s"
 msgstr ""
 
-#: sales.py:420
+#: sales.py:425
 #, python-format
 msgid ""
 "%(name)s joined your waiting list.\n"
@@ -327,12 +327,12 @@ msgid ""
 "%(url)s"
 msgstr ""
 
-#: sales.py:424
+#: sales.py:429
 #, python-format
 msgid "Egg order cancelled by %(name)s"
 msgstr ""
 
-#: sales.py:425
+#: sales.py:430
 #, python-format
 msgid ""
 "%(name)s cancelled their order.\n"
@@ -340,12 +340,12 @@ msgid ""
 "%(summary)s"
 msgstr ""
 
-#: sales.py:432
+#: sales.py:437
 #, python-format
 msgid "Your eggs from %(seller)s are ready"
 msgstr ""
 
-#: sales.py:433
+#: sales.py:438
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -361,12 +361,12 @@ msgid ""
 "— RingLog"
 msgstr ""
 
-#: sales.py:438
+#: sales.py:443
 #, python-format
 msgid "Your egg order from %(seller)s was cancelled"
 msgstr ""
 
-#: sales.py:439
+#: sales.py:444
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -378,79 +378,79 @@ msgid ""
 "— RingLog"
 msgstr ""
 
-#: sales.py:460 sales.py:463
+#: sales.py:465 sales.py:468
 msgid "Choose a product and quantity."
 msgstr ""
 
-#: sales.py:465
+#: sales.py:470
 #, python-format
 msgid "Quantity must be between 1 and %(max)d."
 msgstr ""
 
-#: sales.py:470 sales.py:687
+#: sales.py:475 sales.py:693
 msgid "Name is required."
 msgstr ""
 
-#: sales.py:472
+#: sales.py:477
 msgid "Enter a valid email address."
 msgstr ""
 
-#: sales.py:511
+#: sales.py:516
 msgid "Too many orders from your network. Please try again later."
 msgstr ""
 
-#: sales.py:518
+#: sales.py:523
 #, python-format
 msgid "You already have %(n)d open orders with this seller."
 msgstr ""
 
-#: sales.py:566
+#: sales.py:571
 msgid "Thanks! You're on the waiting list."
 msgstr ""
 
-#: sales.py:575
+#: sales.py:580
 msgid "Your order has been cancelled."
 msgstr ""
 
-#: sales.py:625
+#: sales.py:630
 msgid "Order added to the waiting list."
 msgstr ""
 
-#: sales.py:666
+#: sales.py:671
 msgid "Order updated."
 msgstr ""
 
-#: sales.py:683
+#: sales.py:689
 msgid "Settings saved."
 msgstr ""
 
-#: sales.py:702 sales.py:733
+#: sales.py:708 sales.py:739
 msgid "Saved."
 msgstr ""
 
-#: sales.py:709
+#: sales.py:715
 msgid "Stock updated."
 msgstr ""
 
-#: sales.py:716
+#: sales.py:722
 msgid ""
 "This stock has orders and can't be deleted. Deactivate its products "
 "instead."
 msgstr ""
 
-#: sales.py:722
+#: sales.py:728
 msgid "Name, pack size and price are required."
 msgstr ""
 
-#: sales.py:740
+#: sales.py:746
 msgid "This product has orders and can't be deleted. Deactivate it instead."
 msgstr ""
 
-#: sales.py:742 sales.py:836
+#: sales.py:748 sales.py:844
 msgid "Invalid number."
 msgstr ""
 
-#: sales.py:886
+#: sales.py:894
 msgid "Invalid date."
 msgstr ""
 
@@ -660,8 +660,8 @@ msgid "Notes"
 msgstr ""
 
 #: templates/daily_log.html:66 templates/sales/order_edit.html:29
-#: templates/sales/setup.html:24 templates/sales/setup.html:59
-#: templates/sales/setup.html:76 templates/settings.html:14
+#: templates/sales/setup.html:27 templates/sales/setup.html:62
+#: templates/sales/setup.html:79 templates/settings.html:14
 msgid "Save"
 msgstr ""
 
@@ -891,7 +891,7 @@ msgstr ""
 
 #: templates/flock_log.html:84 templates/flock_log.html:152
 #: templates/flocks.html:48 templates/hatch_view.html:26
-#: templates/sales/setup.html:77 templates/view.html:55
+#: templates/sales/setup.html:80 templates/view.html:55
 msgid "Delete"
 msgstr ""
 
@@ -1044,8 +1044,8 @@ msgstr ""
 #: templates/flocks.html:32 templates/form.html:16 templates/hatch_form.html:11
 #: templates/hatches.html:30 templates/index.html:79
 #: templates/sales/order_edit.html:7 templates/sales/public_order.html:54
-#: templates/sales/queue.html:74 templates/sales/setup.html:49
-#: templates/sales/setup.html:64 templates/sales/setup.html:108
+#: templates/sales/queue.html:74 templates/sales/setup.html:52
+#: templates/sales/setup.html:67 templates/sales/setup.html:111
 msgid "Name"
 msgstr ""
 
@@ -1826,8 +1826,8 @@ msgstr ""
 msgid "Add a note…"
 msgstr ""
 
-#: templates/sales/queue.html:86 templates/sales/setup.html:90
-#: templates/sales/setup.html:109 templates/view.html:92
+#: templates/sales/queue.html:86 templates/sales/setup.html:93
+#: templates/sales/setup.html:112 templates/view.html:92
 msgid "Add"
 msgstr ""
 
@@ -1899,11 +1899,11 @@ msgstr ""
 msgid "Product"
 msgstr ""
 
-#: templates/sales/public_order.html:13 templates/sales/setup.html:64
+#: templates/sales/public_order.html:13 templates/sales/setup.html:67
 msgid "Price"
 msgstr ""
 
-#: templates/sales/public_order.html:13 templates/sales/setup.html:64
+#: templates/sales/public_order.html:13 templates/sales/setup.html:67
 msgid "With returned packaging"
 msgstr ""
 
@@ -2034,7 +2034,7 @@ msgstr ""
 msgid "Sales are turned off. Customers can't see your order page."
 msgstr ""
 
-#: templates/sales/queue.html:34 templates/sales/setup.html:30
+#: templates/sales/queue.html:34 templates/sales/setup.html:33
 #, python-format
 msgid "%(num)d egg in stock"
 msgid_plural "%(num)d eggs in stock"
@@ -2074,105 +2074,115 @@ msgid "Sell eggs (show the public order page)"
 msgstr ""
 
 #: templates/sales/setup.html:15
-msgid "Text on the order page"
-msgstr ""
-
-#: templates/sales/setup.html:16
-msgid "E.g. where you are, pickup times, payment"
+msgid "Seller name"
 msgstr ""
 
 #: templates/sales/setup.html:17
-msgid "Contact info for customers"
+msgid ""
+"Shown to customers on the order page and in emails. Leave empty to use "
+"your username."
 msgstr ""
 
 #: templates/sales/setup.html:18
+msgid "Text on the order page"
+msgstr ""
+
+#: templates/sales/setup.html:19
+msgid "E.g. where you are, pickup times, payment"
+msgstr ""
+
+#: templates/sales/setup.html:20
+msgid "Contact info for customers"
+msgstr ""
+
+#: templates/sales/setup.html:21
 msgid ""
 "Sent to the customer when the eggs are ready, e.g. phone number and "
 "pickup address"
 msgstr ""
 
-#: templates/sales/setup.html:21
+#: templates/sales/setup.html:24
 msgid "Email me when someone joins or leaves the waiting list"
 msgstr ""
 
-#: templates/sales/setup.html:23
+#: templates/sales/setup.html:26
 msgid "Add an email address in Settings to get notifications."
 msgstr ""
 
-#: templates/sales/setup.html:34
+#: templates/sales/setup.html:37
 msgid "Add eggs"
 msgstr ""
 
-#: templates/sales/setup.html:36
+#: templates/sales/setup.html:39
 msgid "or set stock to"
 msgstr ""
 
-#: templates/sales/setup.html:38
+#: templates/sales/setup.html:41
 msgid "Update stock"
 msgstr ""
 
-#: templates/sales/setup.html:40
+#: templates/sales/setup.html:43
 #, python-format
 msgid "Suggested: %(n)d saleable eggs logged since the last addition."
 msgstr ""
 
-#: templates/sales/setup.html:41
+#: templates/sales/setup.html:44
 #, python-format
 msgid "Production: about %(rate)s saleable eggs per day."
 msgstr ""
 
-#: templates/sales/setup.html:42
+#: templates/sales/setup.html:45
 msgid "Negative numbers remove eggs."
 msgstr ""
 
-#: templates/sales/setup.html:50
+#: templates/sales/setup.html:53
 #, python-format
 msgid "Saleable share of logged eggs (%%)"
 msgstr ""
 
-#: templates/sales/setup.html:53
+#: templates/sales/setup.html:56
 msgid "Flocks that produce these eggs"
 msgstr ""
 
-#: templates/sales/setup.html:62
+#: templates/sales/setup.html:65
 msgid "Products"
 msgstr ""
 
-#: templates/sales/setup.html:64
+#: templates/sales/setup.html:67
 msgid "Eggs per pack"
 msgstr ""
 
-#: templates/sales/setup.html:64
+#: templates/sales/setup.html:67
 msgid "Active"
 msgstr ""
 
-#: templates/sales/setup.html:77
+#: templates/sales/setup.html:80
 msgid "Delete this product?"
 msgstr ""
 
-#: templates/sales/setup.html:83
+#: templates/sales/setup.html:86
 msgid "e.g. Duck eggs, 15"
 msgstr ""
 
-#: templates/sales/setup.html:94
+#: templates/sales/setup.html:97
 msgid ""
 "Leave \"with returned packaging\" blank if you don't offer a discount for"
 " returned packaging."
 msgstr ""
 
-#: templates/sales/setup.html:96
+#: templates/sales/setup.html:99
 msgid "Delete this stock and its products?"
 msgstr ""
 
-#: templates/sales/setup.html:98
+#: templates/sales/setup.html:101
 msgid "Delete stock"
 msgstr ""
 
-#: templates/sales/setup.html:104
+#: templates/sales/setup.html:107
 msgid "New stock"
 msgstr ""
 
-#: templates/sales/setup.html:105
+#: templates/sales/setup.html:108
 msgid ""
 "One stock per kind of egg, e.g. \"Duck eggs\" and \"Hen eggs\". Products "
 "(pack sizes) draw from the same stock."

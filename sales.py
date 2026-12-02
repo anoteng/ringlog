@@ -105,8 +105,8 @@ def order_url(token):
 
 def settings_for(user_id):
     row = core.get_db().execute("SELECT * FROM sales_settings WHERE user_id=?", (user_id,)).fetchone()
-    return row or {"user_id": user_id, "enabled": 0, "intro": None, "contact_info": None,
-                   "notify": 1, "vipps_allowed": 0}
+    return row or {"user_id": user_id, "enabled": 0, "shop_name": None, "intro": None,
+                   "contact_info": None, "notify": 1, "vipps_allowed": 0}
 
 
 def save_settings(user_id, **fields):
@@ -114,12 +114,12 @@ def save_settings(user_id, **fields):
     s.update(fields)
     db = core.get_db()
     db.execute(
-        """INSERT INTO sales_settings (user_id, enabled, intro, contact_info, notify)
-           VALUES (?,?,?,?,?)
-           ON DUPLICATE KEY UPDATE enabled=VALUES(enabled), intro=VALUES(intro),
-               contact_info=VALUES(contact_info), notify=VALUES(notify)""",
-        (user_id, 1 if s["enabled"] else 0, s["intro"] or None, s["contact_info"] or None,
-         1 if s["notify"] else 0)
+        """INSERT INTO sales_settings (user_id, enabled, shop_name, intro, contact_info, notify)
+           VALUES (?,?,?,?,?,?)
+           ON DUPLICATE KEY UPDATE enabled=VALUES(enabled), shop_name=VALUES(shop_name),
+               intro=VALUES(intro), contact_info=VALUES(contact_info), notify=VALUES(notify)""",
+        (user_id, 1 if s["enabled"] else 0, s["shop_name"] or None, s["intro"] or None,
+         s["contact_info"] or None, 1 if s["notify"] else 0)
     )
     db.commit()
 
@@ -394,16 +394,21 @@ def delivery_label(value):
     return _("pickup") if value == "pickup" else _("delivery at an agreed place")
 
 
+# Seller row with "name": the shop name if set, else the username.
+SELLER_SELECT = """SELECT u.id, u.username, u.email, u.lang,
+                          COALESCE(NULLIF(s.shop_name, ''), u.username) AS name
+                   FROM users u LEFT JOIN sales_settings s ON s.user_id=u.id"""
+
+
 def _seller(o):
-    return core.get_db().execute("SELECT id, username, email, lang FROM users WHERE id=?",
-                                 (o["seller_id"],)).fetchone()
+    return core.get_db().execute(SELLER_SELECT + " WHERE u.id=?", (o["seller_id"],)).fetchone()
 
 
 def send_confirmation(o):
     seller = _seller(o)
     with force_locale(o["lang"]):
         _send(o["customer_email"],
-              _("Confirm your egg order from %(seller)s", seller=seller["username"]),
+              _("Confirm your egg order from %(seller)s", seller=seller["name"]),
               _("Hi %(name)s,\n\nPlease confirm your place on the waiting list by opening this link:\n\n"
                 "%(url)s/confirm\n\n%(summary)s\n\n"
                 "If you didn't place this order, you can ignore this email; it will be deleted in 48 hours.\n\n"
@@ -429,15 +434,15 @@ def _notify(o, old, new, by_customer):
     with force_locale(o["lang"]):
         if new == "ready" and old == "waiting":
             contact = settings["contact_info"] or ""
-            _send(o["customer_email"], _("Your eggs from %(seller)s are ready", seller=seller["username"]),
+            _send(o["customer_email"], _("Your eggs from %(seller)s are ready", seller=seller["name"]),
                   _("Hi %(name)s,\n\nYour eggs are ready.\n\n%(summary)s\n\n%(contact)s\n\n"
                     "Order status: %(url)s\n\n— RingLog",
                     name=o["customer_name"], summary=_order_summary(o), contact=contact,
                     url=order_url(o["token"])))
         if new == "cancelled" and not by_customer and old != "unconfirmed":
-            _send(o["customer_email"], _("Your egg order from %(seller)s was cancelled", seller=seller["username"]),
+            _send(o["customer_email"], _("Your egg order from %(seller)s was cancelled", seller=seller["name"]),
                   _("Hi %(name)s,\n\n%(seller)s has cancelled your order.\n\n%(summary)s\n\n— RingLog",
-                    name=o["customer_name"], seller=seller["username"], summary=_order_summary(o)))
+                    name=o["customer_name"], seller=seller["name"], summary=_order_summary(o)))
 
 
 # ---------------------------------------------------------------------------
@@ -484,7 +489,7 @@ def parse_order_fields(src, seller_id, require_email):
 # ---------------------------------------------------------------------------
 
 def _public_seller(username):
-    seller = core.get_db().execute("SELECT id, username FROM users WHERE username=?", (username,)).fetchone()
+    seller = core.get_db().execute(SELLER_SELECT + " WHERE u.username=?", (username,)).fetchone()
     if not seller or not settings_for(seller["id"])["enabled"]:
         abort(404)
     return seller
@@ -678,7 +683,8 @@ def setup():
         f = request.form
         try:
             if action == "settings":
-                save_settings(uid, enabled=bool(f.get("enabled")), intro=_clean(f.get("intro"), 5000),
+                save_settings(uid, enabled=bool(f.get("enabled")), shop_name=_clean(f.get("shop_name"), 100),
+                              intro=_clean(f.get("intro"), 5000),
                               contact_info=_clean(f.get("contact_info"), 2000), notify=bool(f.get("notify")))
                 flash(_("Settings saved."), "success")
             elif action == "add_pool":
@@ -796,7 +802,8 @@ def api_sales():
     for o in orders:
         o.update(info.get(o["id"], {}))
     return jsonify({
-        "settings": {"enabled": bool(s["enabled"]), "intro": s["intro"] or "",
+        "settings": {"enabled": bool(s["enabled"]), "shop_name": s["shop_name"] or "",
+                     "intro": s["intro"] or "",
                      "contact_info": s["contact_info"] or "", "notify": bool(s["notify"])},
         "public_url": public_url(g.user["username"]),
         "pools": [{
@@ -817,6 +824,7 @@ def api_sales_settings():
     cur = settings_for(g.user["id"])
     save_settings(g.user["id"],
                   enabled=bool(f.get("enabled", cur["enabled"])),
+                  shop_name=_clean(f.get("shop_name", cur["shop_name"]), 100),
                   intro=_clean(f.get("intro", cur["intro"]), 5000),
                   contact_info=_clean(f.get("contact_info", cur["contact_info"]), 2000),
                   notify=bool(f.get("notify", cur["notify"])))

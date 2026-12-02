@@ -255,6 +255,8 @@
     <string name="send_email">Email</string>
     <string name="manual_order">Added manually</string>
     <string name="order_page_text">Text on the order page</string>
+    <string name="seller_name">Seller name</string>
+    <string name="seller_name_hint">Shown to customers. Empty = your username</string>
     <string name="contact_info">Contact info for customers</string>
     <string name="contact_info_hint">Sent to the customer when the eggs are ready</string>
     <string name="notify_me">Email me about new and cancelled orders</string>

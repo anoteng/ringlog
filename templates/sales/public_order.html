@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ _('Eggs from %(seller)s', seller=seller.username) }} — RingLog{% endblock %}
+{% block title %}{{ _('Eggs from %(seller)s', seller=seller.name) }} — RingLog{% endblock %}
 {% block canonical_path %}/egg/{{ seller.username }}{% endblock %}
 {% block content %}
 <div class="card">
-    <h2 style="margin-bottom:0.75rem;">{{ _('Eggs from %(seller)s', seller=seller.username) }}</h2>
+    <h2 style="margin-bottom:0.75rem;">{{ _('Eggs from %(seller)s', seller=seller.name) }}</h2>
     {% if settings.intro %}<p style="white-space:pre-line; margin-bottom:1rem;">{{ settings.intro }}</p>{% endif %}
 
     {% if not pools %}

@@ -12,6 +12,9 @@
             <label for="enabled">{{ _('Sell eggs (show the public order page)') }}</label>
         </div>
         <p style="font-size:0.9rem; margin-bottom:1rem;">{{ _('Public order page') }}: <a href="{{ public_url }}" target="_blank">{{ public_url }}</a></p>
+        <div class="form-group"><label>{{ _('Seller name') }}</label>
+            <input type="text" name="shop_name" maxlength="100" value="{{ settings.shop_name or '' }}" placeholder="{{ current_user.username }}">
+            <small style="color:#666;">{{ _('Shown to customers on the order page and in emails. Leave empty to use your username.') }}</small></div>
         <div class="form-group"><label>{{ _('Text on the order page') }}</label>
             <textarea name="intro" maxlength="5000" placeholder="{{ _('E.g. where you are, pickup times, payment') }}">{{ settings.intro or '' }}</textarea></div>
         <div class="form-group"><label>{{ _('Contact info for customers') }}</label>
