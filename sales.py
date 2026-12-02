@@ -108,20 +108,25 @@ def settings_for(user_id):
     row = core.get_db().execute("SELECT * FROM sales_settings WHERE user_id=?", (user_id,)).fetchone()
     return row or {"user_id": user_id, "enabled": 0, "shop_name": None, "intro": None,
                    "contact_info": None, "notify": 1, "vipps_allowed": 0,
-                   "mail_failed_at": None, "mail_error": None}
+                   "mail_failed_at": None, "mail_error": None,
+                   **{k: None for k in COMPANY_FIELDS}}
+
+
+COMPANY_FIELDS = {"legal_name": 150, "org_number": 20, "address": 300, "phone": 30,
+                  "contact_email": 254, "terms": 20000}
 
 
 def save_settings(user_id, **fields):
     s = dict(settings_for(user_id))
     s.update(fields)
+    cols = ["enabled", "shop_name", "intro", "contact_info", "notify", *COMPANY_FIELDS]
+    vals = [1 if s["enabled"] else 0, s["shop_name"] or None, s["intro"] or None,
+            s["contact_info"] or None, 1 if s["notify"] else 0, *[s[k] or None for k in COMPANY_FIELDS]]
     db = core.get_db()
     db.execute(
-        """INSERT INTO sales_settings (user_id, enabled, shop_name, intro, contact_info, notify)
-           VALUES (?,?,?,?,?,?)
-           ON DUPLICATE KEY UPDATE enabled=VALUES(enabled), shop_name=VALUES(shop_name),
-               intro=VALUES(intro), contact_info=VALUES(contact_info), notify=VALUES(notify)""",
-        (user_id, 1 if s["enabled"] else 0, s["shop_name"] or None, s["intro"] or None,
-         s["contact_info"] or None, 1 if s["notify"] else 0)
+        f"""INSERT INTO sales_settings (user_id, {", ".join(cols)}) VALUES ({", ".join("?" * (len(cols) + 1))})
+            ON DUPLICATE KEY UPDATE {", ".join(f"{c}=VALUES({c})" for c in cols)}""",
+        (user_id, *vals)
     )
     db.commit()
 
@@ -489,9 +494,18 @@ def vipps_row(user_id):
     return core.get_db().execute("SELECT * FROM sales_vipps WHERE user_id=?", (user_id,)).fetchone()
 
 
+def missing_company_info(settings):
+    """Labels of the business details Vipps requires on the website that are still empty."""
+    labels = {"legal_name": _("Business name"), "org_number": _("Organisation number"),
+              "address": _("Address"), "phone": _("Phone"), "contact_email": _("Email address"),
+              "terms": _("Terms of sale")}
+    return [label for k, label in labels.items() if not (settings.get(k) or "").strip()]
+
+
 def pay_client(user_id):
     """Client for taking new payments, or None if the seller can't take Vipps payments."""
-    if not settings_for(user_id)["vipps_allowed"]:
+    settings = settings_for(user_id)
+    if not settings["vipps_allowed"] or missing_company_info(settings):
         return None
     row = vipps_row(user_id)
     if not row or not row["pay_enabled"] or not row["verified_at"]:
@@ -756,8 +770,24 @@ def public_order(username):
         shortfall = (int(w["eggs"]) if w else 0) + p["products"][0]["pack_size"] - max(p["stock"], 0)
         p["est_new"] = date.today() if shortfall <= 0 else (
             date.today() + timedelta(days=math.ceil(shortfall / rate)) if rate > 0 else None)
-    return render_template("sales/public_order.html", seller=seller, settings=settings,
+    return render_template("sales/public_order.html", seller=seller, settings=settings, info=settings,
                            pools=pools, form=form, max_packs=MAX_PACKS)
+
+
+def default_terms():
+    """Editable terms-of-sale template in the current language (Norwegian or English)."""
+    from flask_babel import get_locale
+    lang = "nb" if str(get_locale()) == "nb" else "en"
+    return render_template(f"sales/terms_default.{lang}.txt").strip()
+
+
+@bp.route("/egg/<username>/terms")
+def public_terms(username):
+    seller = _public_seller(username)
+    info = settings_for(seller["id"])
+    if not (info["terms"] or "").strip():
+        abort(404)
+    return render_template("sales/public_terms.html", seller=seller, info=info)
 
 
 def _order_by_token(token):
@@ -776,6 +806,7 @@ def public_status(token):
     can_pay = (o["status"] == "ready" and pay_status(o) not in ("reserved", "paid")
                and order_amount(o) >= 100 and pay_client(seller["id"]) is not None)
     return render_template("sales/public_status.html", o=o, seller=seller, q=q, contact=contact,
+                           info=settings_for(seller["id"]),
                            can_pay=can_pay)
 
 
@@ -990,6 +1021,12 @@ def setup():
                               intro=_clean(f.get("intro"), 5000),
                               contact_info=_clean(f.get("contact_info"), 2000), notify=bool(f.get("notify")))
                 flash(_("Settings saved."), "success")
+            elif action == "company":
+                email = _clean(f.get("contact_email"), 254)
+                if email and not EMAIL_RE.match(email):
+                    raise SalesError(_("Enter a valid email address."))
+                save_settings(uid, **{k: _clean(f.get(k), n) for k, n in COMPANY_FIELDS.items()})
+                flash(_("Settings saved."), "success")
             elif action == "add_pool":
                 name = _clean(f.get("name"), 100)
                 if not name:
@@ -1071,7 +1108,9 @@ def setup():
         p["suggested"] = suggested_add(p)
     return render_template("sales/setup.html", settings=settings_for(uid), pools=pools,
                            flocks=flocks_for_pools(uid), public_url=public_url(g.user["username"]),
-                           kr_input=kr_input, vipps_cfg=vipps_row(uid))
+                           kr_input=kr_input, vipps_cfg=vipps_row(uid),
+                           missing_info=missing_company_info(settings_for(uid)),
+                           default_terms=default_terms())
 
 
 # ---------------------------------------------------------------------------

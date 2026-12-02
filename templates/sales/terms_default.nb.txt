@@ -1,0 +1,29 @@
+1. Parter
+Selger er virksomheten som er oppgitt øverst på denne siden. Kjøper er personen som legger inn bestillingen.
+
+2. Varer og priser
+Vi selger egg til konsum. Prisene på bestillingssiden er totalpriser i norske kroner, med alle avgifter inkludert. Det kommer ingen frakt- eller ekspedisjonsgebyrer i tillegg. Noen produkter har lavere pris når kjøperen leverer tilbake emballasjen.
+
+3. Bestilling og venteliste
+En bestilling gir en plass på ventelisten. Antatt leveringstid er et estimat basert på verpingen og er ikke bindende. Selger gir beskjed på e-post når varene er klare. Kjøper kan kansellere bestillingen kostnadsfritt fram til varene er levert, med lenken i bekreftelsen.
+
+4. Betaling
+Kjøper betaler ved henting eller levering, eller med Vipps når bestillingen er klar. Ved betaling med Vipps blir beløpet først reservert, og trukket når varene er levert. Blir bestillingen kansellert, frigis reservasjonen. Er beløpet allerede trukket, blir det betalt tilbake.
+
+5. Levering
+Varene hentes hos selger eller leveres på et sted kjøper og selger avtaler. Vi sender ikke varer. Levering har skjedd når kjøperen, eller noen på vegne av kjøperen, har overtatt varene. Risikoen for varene går over på kjøperen ved levering.
+
+6. Angrerett
+Egg er ferskvare som raskt blir dårligere, og er derfor unntatt fra angreretten, jf. angrerettloven § 22. Bestillingen kan likevel kanselleres kostnadsfritt fram til levering (se punkt 3).
+
+7. Retur
+Varer kan ikke returneres etter levering, med mindre de har en mangel (se punkt 8). Tom emballasje tas imot ved neste henting eller levering.
+
+8. Reklamasjon
+Har varene en mangel, må kjøperen gi selger beskjed innen rimelig tid etter at mangelen ble eller burde ha blitt oppdaget. Gi gjerne beskjed skriftlig, for eksempel på e-post med bilde. Ved en berettiget reklamasjon får kjøperen nye varer eller pengene tilbake. Forbrukerkjøpsloven gjelder.
+
+9. Personopplysninger
+Selger er behandlingsansvarlig for opplysningene kjøperen oppgir ved bestilling (navn, e-post, telefon og eventuelt leveringssted). Opplysningene brukes bare til å håndtere bestillingen, og deles ikke med andre enn Vipps ved betaling. Bestillingsløsningen driftes av RingLog (ringlog.no) på vegne av selger.
+
+10. Konfliktløsning
+Klager rettes først til selger, og partene skal prøve å løse uenigheter i minnelighet. Lykkes ikke dette, kan kjøperen kontakte Forbrukertilsynet for mekling (forbrukertilsynet.no, telefon 23 400 600). Fører ikke meklingen fram, kan saken bringes inn for Forbrukerklageutvalget.

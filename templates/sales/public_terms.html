@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Terms of sale') }} — {{ seller.name }}{% endblock %}
+{% block canonical_path %}/egg/{{ seller.username }}/terms{% endblock %}
+{% block content %}
+<h2 style="margin-bottom:1rem;">{{ _('Terms of sale') }} — {{ seller.name }}</h2>
+{% set hide_terms_link = true %}{% include "sales/_seller_info.html" %}
+<div class="card" style="white-space:pre-line;">{{ info.terms }}</div>
+<p><a href="{{ url_for('sales.public_order', username=seller.username) }}">{{ _('Back to the order page') }}</a></p>
+{% endblock %}

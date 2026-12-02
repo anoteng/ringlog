@@ -87,9 +87,11 @@
         <p style="font-size:0.85rem; color:#666; margin-bottom:1rem;">
             {{ _('We send you an email to confirm your order. Your details are only shared with the seller and are used to handle this order.') }}
             <a href="{{ url_for('privacy') }}">{{ _('Privacy Policy') }}</a>
+            {% if info.terms %}<br>{{ _('By ordering you accept the seller\'s') }} <a href="{{ url_for('sales.public_terms', username=seller.username) }}">{{ _('terms of sale') }}</a>.{% endif %}
         </p>
         <button type="submit" class="btn btn-primary">{{ _('Join the waiting list') }}</button>
     </form>
 </div>
 {% endif %}
+{% include "sales/_seller_info.html" %}
 {% endblock %}

@@ -1,0 +1,11 @@
+{# Business details Vipps requires to be visible; expects `info` (sales settings) and `seller`. #}
+{% if info.legal_name or info.org_number or info.address or info.phone or info.contact_email %}
+<div class="card" style="font-size:0.9rem; color:#555;">
+    <strong>{{ info.legal_name or seller.name }}</strong>
+    {% if info.org_number %}<br>{{ _('Org. no.') }} {{ info.org_number }}{% endif %}
+    {% if info.address %}<br>{{ info.address }}{% endif %}
+    {% if info.phone %}<br>{{ _('Phone') }}: <a href="tel:{{ info.phone|replace(' ', '') }}">{{ info.phone }}</a>{% endif %}
+    {% if info.contact_email %}<br>{{ _('Email') }}: <a href="mailto:{{ info.contact_email }}">{{ info.contact_email }}</a>{% endif %}
+    {% if info.terms and not hide_terms_link %}<br><a href="{{ url_for('sales.public_terms', username=seller.username) }}">{{ _('Terms of sale') }}</a>{% endif %}
+</div>
+{% endif %}

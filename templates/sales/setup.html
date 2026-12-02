@@ -28,12 +28,57 @@
     </form>
 </div>
 
+<div class="card">
+    <h3 style="margin-bottom:0.5rem;">{{ _('Business details and terms of sale') }}</h3>
+    <p style="font-size:0.9rem; color:#555; margin-bottom:0.75rem;">
+        {{ _('Shown on your order page. Vipps requires business name, organisation number, address, phone, email and terms of sale to be visible before you can take payments.') }}
+    </p>
+    <form method="post">
+        <input type="hidden" name="action" value="company">
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Business name') }}</label>
+                <input type="text" name="legal_name" maxlength="150" value="{{ settings.legal_name or '' }}"></div>
+            <div class="form-group"><label>{{ _('Organisation number') }}</label>
+                <input type="text" name="org_number" maxlength="20" value="{{ settings.org_number or '' }}"></div>
+        </div>
+        <div class="form-group"><label>{{ _('Address') }}</label>
+            <input type="text" name="address" maxlength="300" value="{{ settings.address or '' }}"></div>
+        <div class="form-row">
+            <div class="form-group"><label>{{ _('Phone') }}</label>
+                <input type="tel" name="phone" maxlength="30" value="{{ settings.phone or '' }}"></div>
+            <div class="form-group"><label>{{ _('Email address') }}</label>
+                <input type="email" name="contact_email" maxlength="254" value="{{ settings.contact_email or '' }}"></div>
+        </div>
+        <div class="form-group"><label for="terms">{{ _('Terms of sale') }}</label>
+            <textarea id="terms" name="terms" maxlength="20000" style="min-height:240px;">{{ settings.terms or '' }}</textarea>
+            <small style="color:#666;">{{ _('Your business details are shown above the terms automatically.') }}</small>
+            <button type="button" class="btn btn-sm" style="background:#eee; margin-top:0.4rem;" id="terms-fill">{{ _('Insert template') }}</button>
+        </div>
+        <textarea id="terms-default" hidden>{{ default_terms }}</textarea>
+        <p style="font-size:0.85rem; color:#666; margin-bottom:1rem;">
+            {{ _('The template is a starting point, not legal advice. Read it and adjust it to how you sell.') }}
+        </p>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Save') }}</button>
+        {% if settings.terms %}<a href="{{ url_for('sales.public_terms', username=current_user.username) }}" target="_blank" style="margin-left:0.75rem; font-size:0.9rem;">{{ _('View terms page') }}</a>{% endif %}
+    </form>
+    <script>
+    document.getElementById('terms-fill').addEventListener('click', function () {
+        var t = document.getElementById('terms');
+        if (t.value.trim() && !confirm({{ _('Replace the current terms with the template?')|tojson }})) return;
+        t.value = document.getElementById('terms-default').value;
+    });
+    </script>
+</div>
+
 {% if settings.vipps_allowed %}
 <div class="card">
     <h3 style="margin-bottom:0.5rem;">Vipps</h3>
     <p style="font-size:0.9rem; color:#555; margin-bottom:0.75rem;">
         {{ _('When an order is ready, the customer can pay with Vipps on the order page. The amount is only reserved, and is charged when you mark the order as delivered. If the order is cancelled or put back in the queue, the reservation is released.') }}
     </p>
+    {% if missing_info %}
+    <div class="flash error" style="font-size:0.9rem;">{{ _('Customers can\'t pay with Vipps until these business details are filled in:') }} {{ missing_info|join(', ') }}</div>
+    {% endif %}
     {% if vipps_cfg %}
     <p style="font-size:0.9rem; margin-bottom:0.75rem;">
         {% if vipps_cfg.verified_at %}<span class="badge chicken">{{ _('Connected') }}</span>
