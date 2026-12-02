@@ -57,7 +57,12 @@ class SalesViewModel @Inject constructor(private val repo: SalesRepository) : Vi
         }
     }
 
-    fun saveSettings(body: SalesSettingsRequest, onDone: () -> Unit = {}) =
+    fun selectShop(shop: String?) {
+        repo.selectShop(shop)
+        load()
+    }
+
+        fun saveSettings(body: SalesSettingsRequest, onDone: () -> Unit = {}) =
         act(onDone) { repo.updateSettings(body) }
 
     fun adjustStock(poolId: Int, delta: Int? = null, set: Int? = null) =

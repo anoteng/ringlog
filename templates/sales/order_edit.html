@@ -4,7 +4,7 @@
     <h2 style="margin-bottom:1rem;">{{ _('Order') }} #{{ o.id }} — {{ o.quantity }} × {{ o.product_name }}</h2>
     {% if pay_label(o) %}<p style="margin-bottom:1rem;"><strong>{{ _('Payment') }}:</strong> {{ pay_label(o) }}
         {% if o.vipps_ref %}<small style="color:#888;">({{ o.vipps_ref }})</small>{% endif %}</p>{% endif %}
-    <form method="post">
+    <form method="post"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;">
         <div class="form-row">
             <div class="form-group"><label>{{ _('Name') }}</label>
                 <input type="text" name="customer_name" maxlength="100" value="{{ o.customer_name }}" required></div>
@@ -28,9 +28,9 @@
         <div class="form-group"><label>{{ _('Private note') }}</label>
             <textarea name="seller_note" maxlength="2000">{{ o.seller_note or '' }}</textarea></div>
         <div class="actions">
-            <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
-            <a href="{{ url_for('sales.queue') }}">{{ _('Back') }}</a>
+            {% if can_edit %}<button type="submit" class="btn btn-primary">{{ _('Save') }}</button>{% endif %}
+            <a href="{{ url_for('sales.queue', shop=shop) }}">{{ _('Back') }}</a>
         </div>
-    </form>
+    </fieldset></form>
 </div>
 {% endblock %}

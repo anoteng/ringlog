@@ -106,6 +106,7 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore, sales: 
     }
 
     val salesEnabled by sales.enabled.collectAsStateWithLifecycle()
+    val ownSalesEnabled by sales.ownEnabled.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { sales.load() }
     val navItems = bottomNavItems.filter { it.route != "sales" || salesEnabled }
 
@@ -296,7 +297,13 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore, sales: 
                 )
             }
             composable("sales") {
-                SalesScreen(onNewOrder = { navController.navigate("sales/new-order") })
+                SalesScreen(
+                    onNewOrder = { navController.navigate("sales/new-order") },
+                    onShareShop = { navController.navigate("sales/share") },
+                )
+            }
+            composable("sales/share") {
+                no.ringlog.app.ui.sales.ShopShareScreen(onBack = { navController.popBackStack() })
             }
             composable("sales/new-order") {
                 SalesOrderFormScreen(onBack = { navController.popBackStack() })
@@ -305,12 +312,8 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore, sales: 
                 val scope = rememberCoroutineScope()
                 AccountScreen(
                     username = tokenStore.username ?: "",
-                    salesEnabled = salesEnabled,
-                    onSalesEnabled = { on ->
-                        scope.launch {
-                            sales.updateSettings(no.ringlog.app.data.api.SalesSettingsRequest(enabled = on))
-                        }
-                    },
+                    salesEnabled = ownSalesEnabled,
+                    onSalesEnabled = { on -> scope.launch { sales.setOwnEnabled(on) } },
                     onLogout = { scope.launch { auth.logout() } },
                 )
             }

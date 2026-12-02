@@ -1,5 +1,13 @@
+{% if shops %}
+<form method="get" action="{{ url_for('sales.queue') }}" class="filters" style="margin-bottom:0.5rem;">
+    <label for="shop-switch" style="font-size:0.9rem;">{{ _('Shop') }}:</label>
+    <select id="shop-switch" name="shop" onchange="this.form.submit()">
+        {% for s in shops %}<option value="{{ s.param or '' }}" {{ 'selected' if s.current }}>{{ s.name }}{% if s.level != 'owner' %} ({{ share_level_label(s.level)|lower }}){% endif %}</option>{% endfor %}
+    </select>
+</form>
+{% endif %}
 <div class="filters" style="margin-bottom:1rem;">
-    <a class="btn btn-sm {{ 'btn-primary' if active == 'queue' }}" href="{{ url_for('sales.queue') }}">{{ _('Waiting list') }}</a>
-    <a class="btn btn-sm {{ 'btn-primary' if active == 'setup' }}" href="{{ url_for('sales.setup') }}">{{ _('Stock, products and settings') }}</a>
+    <a class="btn btn-sm {{ 'btn-primary' if active == 'queue' }}" href="{{ url_for('sales.queue', shop=shop) }}">{{ _('Waiting list') }}</a>
+    {% if can_level(level, 'full') %}<a class="btn btn-sm {{ 'btn-primary' if active == 'setup' }}" href="{{ url_for('sales.setup', shop=shop) }}">{{ _('Stock, products and settings') }}</a>{% endif %}
     {% if settings.enabled %}<a href="{{ public_url }}" target="_blank" style="margin-left:auto; font-size:0.9rem;">{{ _('Public order page') }} ↗</a>{% endif %}
 </div>

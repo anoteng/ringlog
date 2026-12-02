@@ -916,6 +916,118 @@ def vipps_webhook(user_id):
 
 
 # ---------------------------------------------------------------------------
+# Shop access: the owner, or users the owner shared the shop with.
+#   view: read only; edit: stock and orders; full: everything except Vipps keys and sharing.
+# ---------------------------------------------------------------------------
+
+LEVELS = {"view": 1, "edit": 2, "full": 3, "owner": 4}
+SHARE_LEVELS = ("view", "edit", "full")
+
+
+def shop_level(owner_id, user=None):
+    user = user or g.user
+    if owner_id == user["id"]:
+        return "owner"
+    row = core.get_db().execute("SELECT level FROM sales_shares WHERE owner_id=? AND grantee_id=?",
+                                (owner_id, user["id"])).fetchone()
+    return row["level"] if row else None
+
+
+@bp.app_template_global("can_level")
+def can(level, need):
+    return bool(level) and LEVELS[level] >= LEVELS[need]
+
+
+def require_level(owner_id, need):
+    """Owner row of a shop the current user may access at `need`; 404 if no access, 403 if too little."""
+    level = shop_level(owner_id)
+    if not level:
+        abort(404)
+    if not can(level, need):
+        abort(403)
+    owner = core.get_db().execute(SELLER_SELECT + " WHERE u.id=?", (owner_id,)).fetchone()
+    g.shop_level = level
+    return owner
+
+
+def shop_param(owner):
+    """Value for the ?shop= parameter: None for the user's own shop."""
+    return None if owner["id"] == g.user["id"] else owner["username"]
+
+
+def shared_shops(user_id):
+    return core.get_db().execute(
+        """SELECT u.id, u.username, COALESCE(NULLIF(s.shop_name, ''), u.username) AS name, ss.level
+           FROM sales_shares ss JOIN users u ON u.id = ss.owner_id
+           LEFT JOIN sales_settings s ON s.user_id = u.id
+           WHERE ss.grantee_id=? ORDER BY name""", (user_id,)).fetchall()
+
+
+def resolve_shop(need="view", default_shared=False):
+    """The shop named by ?shop=<username>, else the user's own. With default_shared, a user whose own
+    shop is off lands in the first shop shared with them."""
+    name = request.args.get("shop")
+    db = core.get_db()
+    if name and name.lower() != g.user["username"].lower():
+        owner = db.execute("SELECT id FROM users WHERE username=?", (name,)).fetchone() or abort(404)
+        return require_level(owner["id"], need)
+    if "shop" not in request.args and default_shared and not settings_for(g.user["id"])["enabled"]:
+        shops = shared_shops(g.user["id"])
+        if shops:
+            return require_level(shops[0]["id"], need)
+    return require_level(g.user["id"], need)
+
+
+def shop_menu(owner):
+    """Shops to switch between (empty if only the user's own)."""
+    shops = shared_shops(g.user["id"])
+    if not shops:
+        return []
+    own = core.get_db().execute(SELLER_SELECT + " WHERE u.id=?", (g.user["id"],)).fetchone()
+    return ([{"param": None, "name": own["name"], "level": "owner", "current": owner["id"] == own["id"]}] +
+            [{"param": s["username"], "name": s["name"], "level": s["level"], "current": owner["id"] == s["id"]}
+             for s in shops])
+
+
+def order_access(order_id, need):
+    """(order, owner) if the current user may access the order at `need`."""
+    o = core.get_db().execute(ORDER_SELECT + " WHERE o.id=?", (order_id,)).fetchone() or abort(404)
+    return o, require_level(o["seller_id"], need)
+
+
+def shares_for(owner_id):
+    return core.get_db().execute(
+        """SELECT ss.id, ss.level, u.username FROM sales_shares ss JOIN users u ON u.id = ss.grantee_id
+           WHERE ss.owner_id=? ORDER BY u.username""", (owner_id,)).fetchall()
+
+
+def add_share(owner_id, username, level):
+    if level not in SHARE_LEVELS:
+        raise SalesError(_("Choose an access level."))
+    db = core.get_db()
+    target = db.execute("SELECT id, username FROM users WHERE username=?", ((username or "").strip(),)).fetchone()
+    if not target:
+        raise SalesError(_("User not found."))
+    if target["id"] == owner_id:
+        raise SalesError(_("You can't share with yourself."))
+    db.execute("""INSERT INTO sales_shares (owner_id, grantee_id, level) VALUES (?,?,?)
+                  ON DUPLICATE KEY UPDATE level=VALUES(level)""", (owner_id, target["id"], level))
+    db.commit()
+    return target
+
+
+def remove_share(owner_id, share_id):
+    core.get_db().execute("DELETE FROM sales_shares WHERE id=? AND owner_id=?", (share_id, owner_id))
+    core.get_db().commit()
+
+
+@bp.app_template_global()
+def share_level_label(level):
+    return {"view": _("View only"), "edit": _("Stock and orders"), "full": _("Full access"),
+            "owner": _("Owner")}[level]
+
+
+# ---------------------------------------------------------------------------
 # Seller web pages
 # ---------------------------------------------------------------------------
 
@@ -923,9 +1035,11 @@ def vipps_webhook(user_id):
 def _inject_sales():
     enabled = False
     if getattr(g, "user", None):
-        row = core.get_db().execute("SELECT enabled FROM sales_settings WHERE user_id=?",
-                                    (g.user["id"],)).fetchone()
-        enabled = bool(row and row["enabled"])
+        row = core.get_db().execute(
+            """SELECT (SELECT enabled FROM sales_settings WHERE user_id=?) AS own,
+                      (SELECT COUNT(*) FROM sales_shares WHERE grantee_id=?) AS shared""",
+            (g.user["id"], g.user["id"])).fetchone()
+        enabled = bool(row["own"] or row["shared"])
     return {"sales_enabled": enabled}
 
 
@@ -943,48 +1057,54 @@ def _group_orders(orders, info):
 @bp.route("/sales")
 @core.login_required
 def queue():
-    uid = g.user["id"]
+    owner = resolve_shop("view", default_shared=True)
+    uid = owner["id"]
     pools = pools_for(uid)
+    for p in pools:
+        p["rate"] = daily_rate(p)
+        p["suggested"] = suggested_add(p)
     orders = orders_for(uid)
     groups = _group_orders(orders, queue_info(pools, orders))
     return render_template("sales/queue.html", settings=settings_for(uid), pools=pools,
-                           groups=groups, public_url=public_url(g.user["username"]),
-                           max_packs=MAX_PACKS)
+                           groups=groups, public_url=public_url(owner["username"]),
+                           max_packs=MAX_PACKS, shop=shop_param(owner), level=g.shop_level,
+                           shops=shop_menu(owner), owner=owner)
 
 
 @bp.route("/sales/order", methods=["POST"])
 @core.login_required
 def add_order():
     from flask_babel import get_locale
+    owner = resolve_shop("edit")
     try:
-        product, f = parse_order_fields(request.form, g.user["id"], require_email=False)
-        create_order(g.user["id"], product, f["quantity"], f["returns_packaging"], f["name"],
+        product, f = parse_order_fields(request.form, owner["id"], require_email=False)
+        create_order(owner["id"], product, f["quantity"], f["returns_packaging"], f["name"],
                      f["email"], f["phone"], f["delivery"], f["delivery_note"], f["customer_note"],
                      "manual", str(get_locale()), seller_note=_clean(request.form.get("seller_note"), 2000))
         flash(_("Order added to the waiting list."), "success")
     except SalesError as e:
         flash(str(e), "error")
-    return redirect(url_for("sales.queue"))
+    return redirect(url_for("sales.queue", shop=shop_param(owner)))
 
 
 @bp.route("/sales/order/<int:order_id>/status", methods=["POST"])
 @core.login_required
 def order_status(order_id):
-    o = own_order(order_id, g.user["id"]) or abort(404)
+    o, owner = order_access(order_id, "edit")
     try:
         if "returns_packaging" in request.form:
             set_returns_packaging(o, request.form.get("returns_packaging") == "1")
-            o = own_order(order_id, g.user["id"])
+            o = own_order(order_id, owner["id"])
         change_status(o, request.form.get("status", ""))
     except SalesError as e:
         flash(str(e), "error")
-    return redirect(request.form.get("next") or url_for("sales.queue"))
+    return redirect(url_for("sales.queue", shop=shop_param(owner)))
 
 
 @bp.route("/sales/order/<int:order_id>", methods=["GET", "POST"])
 @core.login_required
 def order_edit(order_id):
-    o = own_order(order_id, g.user["id"]) or abort(404)
+    o, owner = order_access(order_id, "view" if request.method == "GET" else "edit")
     if request.method == "POST":
         est = request.form.get("est_override") or None
         try:
@@ -1003,14 +1123,36 @@ def order_edit(order_id):
         set_returns_packaging(o, request.form.get("returns_packaging") == "on")
         db.commit()
         flash(_("Order updated."), "success")
-        return redirect(url_for("sales.queue"))
-    return render_template("sales/order_edit.html", o=o)
+        return redirect(url_for("sales.queue", shop=shop_param(owner)))
+    return render_template("sales/order_edit.html", o=o, shop=shop_param(owner),
+                           can_edit=can(g.shop_level, "edit"))
+
+
+@bp.route("/sales/pool/<int:pool_id>/stock", methods=["POST"])
+@core.login_required
+def pool_stock(pool_id):
+    pool = core.get_db().execute("SELECT * FROM sales_pools WHERE id=?", (pool_id,)).fetchone() or abort(404)
+    owner = require_level(pool["user_id"], "edit")
+    f = request.form
+    try:
+        if f.get("set_to", "").strip():
+            adjust_stock(pool_id, owner["id"], set_to=int(f["set_to"]))
+        else:
+            adjust_stock(pool_id, owner["id"], delta=int(f.get("delta") or 0))
+        flash(_("Stock updated."), "success")
+    except (ValueError, TypeError):
+        flash(_("Invalid number."), "error")
+    except SalesError as e:
+        flash(str(e), "error")
+    view = "sales.setup" if f.get("back") == "setup" else "sales.queue"
+    return redirect(url_for(view, shop=shop_param(owner)))
 
 
 @bp.route("/sales/setup", methods=["GET", "POST"])
 @core.login_required
 def setup():
-    uid = g.user["id"]
+    owner = resolve_shop("full")
+    uid, level = owner["id"], g.shop_level
     db = core.get_db()
     if request.method == "POST":
         action = request.form.get("action")
@@ -1084,8 +1226,18 @@ def setup():
                     db.commit()
                 except pymysql.IntegrityError:
                     raise SalesError(_("This product has orders and can't be deleted. Deactivate it instead."))
+            elif action in ("share_add", "share_remove"):
+                if level != "owner":
+                    abort(403)
+                if action == "share_add":
+                    target = add_share(uid, f.get("username"), f.get("level"))
+                    flash(_("Shop shared with %(username)s (%(level)s).", username=target["username"],
+                            level=share_level_label(f.get("level"))), "success")
+                else:
+                    remove_share(uid, int(f.get("share_id", 0)))
+                    flash(_("Share removed."), "success")
             elif action in ("vipps", "vipps_check", "vipps_delete"):
-                if not settings_for(uid)["vipps_allowed"]:
+                if level != "owner" or not settings_for(uid)["vipps_allowed"]:
                     abort(403)
                 if action == "vipps":
                     save_vipps(uid, f)
@@ -1100,15 +1252,17 @@ def setup():
             flash(_("Invalid number."), "error")
         except SalesError as e:
             flash(str(e), "error")
-        return redirect(url_for("sales.setup"))
+        return redirect(url_for("sales.setup", shop=shop_param(owner)))
 
     pools = pools_for(uid)
     for p in pools:
         p["rate"] = daily_rate(p)
         p["suggested"] = suggested_add(p)
     return render_template("sales/setup.html", settings=settings_for(uid), pools=pools,
-                           flocks=flocks_for_pools(uid), public_url=public_url(g.user["username"]),
-                           kr_input=kr_input, vipps_cfg=vipps_row(uid),
+                           flocks=flocks_for_pools(uid), public_url=public_url(owner["username"]),
+                           kr_input=kr_input, vipps_cfg=vipps_row(uid) if level == "owner" else None,
+                           shop=shop_param(owner), level=level, shops=shop_menu(owner), owner=owner,
+                           shares=shares_for(uid) if level == "owner" else [],
                            missing_info=missing_company_info(settings_for(uid)),
                            default_terms=default_terms())
 
@@ -1151,7 +1305,8 @@ def _api_error(e, code=400):
 @bp.route("/api/v1/sales")
 @core.api_login_required
 def api_sales():
-    uid = g.user["id"]
+    owner = resolve_shop("view")
+    uid = owner["id"]
     s = settings_for(uid)
     pools = pools_for(uid)
     orders = orders_for(uid)
@@ -1163,7 +1318,11 @@ def api_sales():
                      "intro": s["intro"] or "",
                      "contact_info": s["contact_info"] or "", "notify": bool(s["notify"]),
                      "mail_failed_at": _iso(s["mail_failed_at"])},
-        "public_url": public_url(g.user["username"]),
+        "public_url": public_url(owner["username"]),
+        "shop": shop_param(owner), "shop_name": owner["name"], "level": g.shop_level,
+        "shops": [{"shop": None, "name": settings_for(g.user["id"])["shop_name"] or g.user["username"],
+                   "level": "owner", "enabled": bool(settings_for(g.user["id"])["enabled"])}] + [{"shop": x["username"], "name": x["name"], "level": x["level"]}
+                                         for x in shared_shops(g.user["id"])],
         "pools": [{
             "id": p["id"], "name": p["name"], "stock": p["stock"], "saleable_pct": p["saleable_pct"],
             "rate": round(p["rate"], 1), "suggested_add": suggested_add(p),
@@ -1179,8 +1338,9 @@ def api_sales():
 @core.api_login_required
 def api_sales_settings():
     f = request.get_json(silent=True) or {}
-    cur = settings_for(g.user["id"])
-    save_settings(g.user["id"],
+    owner = resolve_shop("full")
+    cur = settings_for(owner["id"])
+    save_settings(owner["id"],
                   enabled=bool(f.get("enabled", cur["enabled"])),
                   shop_name=_clean(f.get("shop_name", cur["shop_name"]), 100),
                   intro=_clean(f.get("intro", cur["intro"]), 5000),
@@ -1193,11 +1353,15 @@ def api_sales_settings():
 @core.api_login_required
 def api_stock(pool_id):
     f = request.get_json(silent=True) or {}
+    pool = core.get_db().execute("SELECT user_id FROM sales_pools WHERE id=?", (pool_id,)).fetchone()
+    if not pool:
+        return _api_error(_("Not found."), 404)
+    owner = require_level(pool["user_id"], "edit")
     try:
         if f.get("set") is not None:
-            adjust_stock(pool_id, g.user["id"], set_to=int(f["set"]))
+            adjust_stock(pool_id, owner["id"], set_to=int(f["set"]))
         else:
-            adjust_stock(pool_id, g.user["id"], delta=int(f.get("delta") or 0))
+            adjust_stock(pool_id, owner["id"], delta=int(f.get("delta") or 0))
     except (TypeError, ValueError):
         return _api_error(_("Invalid number."))
     except SalesError as e:
@@ -1209,11 +1373,12 @@ def api_stock(pool_id):
 @core.api_login_required
 def api_add_order():
     f = request.get_json(silent=True) or {}
+    owner = resolve_shop("edit")
     try:
-        product, p = parse_order_fields(f, g.user["id"], require_email=False)
+        product, p = parse_order_fields(f, owner["id"], require_email=False)
     except SalesError as e:
         return _api_error(e)
-    o = create_order(g.user["id"], product, p["quantity"], p["returns_packaging"], p["name"],
+    o = create_order(owner["id"], product, p["quantity"], p["returns_packaging"], p["name"],
                      p["email"], p["phone"], p["delivery"], p["delivery_note"], p["customer_note"],
                      "manual", g.user.get("lang") or "nb", seller_note=_clean(f.get("seller_note"), 2000))
     return jsonify(_order_json(o)), 201
@@ -1222,15 +1387,13 @@ def api_add_order():
 @bp.route("/api/v1/sales/orders/<int:order_id>/status", methods=["POST"])
 @core.api_login_required
 def api_order_status(order_id):
-    o = own_order(order_id, g.user["id"])
-    if not o:
-        return _api_error(_("Not found."), 404)
+    o, owner = order_access(order_id, "edit")
     f = request.get_json(silent=True) or {}
     try:
         if f.get("returns_packaging") is not None:
             set_returns_packaging(o, bool(f["returns_packaging"]))
             core.get_db().commit()
-            o = own_order(order_id, g.user["id"])
+            o = own_order(order_id, owner["id"])
         o = change_status(o, f.get("status", ""))
     except SalesError as e:
         return _api_error(e, 409)
@@ -1240,9 +1403,7 @@ def api_order_status(order_id):
 @bp.route("/api/v1/sales/orders/<int:order_id>", methods=["PATCH"])
 @core.api_login_required
 def api_order_patch(order_id):
-    o = own_order(order_id, g.user["id"])
-    if not o:
-        return _api_error(_("Not found."), 404)
+    o, owner = order_access(order_id, "edit")
     f = request.get_json(silent=True) or {}
     db = core.get_db()
     if "est_override" in f:
@@ -1257,4 +1418,24 @@ def api_order_patch(order_id):
     if "returns_packaging" in f:
         set_returns_packaging(o, bool(f["returns_packaging"]))
     db.commit()
-    return jsonify(_order_json(own_order(order_id, g.user["id"])))
+    return jsonify(_order_json(own_order(order_id, owner["id"])))
+
+
+@bp.route("/api/v1/sales/shares", methods=["GET", "POST"])
+@core.api_login_required
+def api_shares():
+    uid = g.user["id"]
+    if request.method == "POST":
+        f = request.get_json(silent=True) or {}
+        try:
+            add_share(uid, f.get("username"), f.get("level"))
+        except SalesError as e:
+            return _api_error(e)
+    return jsonify([{"id": x["id"], "username": x["username"], "level": x["level"]} for x in shares_for(uid)])
+
+
+@bp.route("/api/v1/sales/shares/<int:share_id>", methods=["DELETE"])
+@core.api_login_required
+def api_share_delete(share_id):
+    remove_share(g.user["id"], share_id)
+    return jsonify({"ok": True})

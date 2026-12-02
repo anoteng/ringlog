@@ -257,6 +257,14 @@
     <string name="manual_order">Handmatig toegevoegd</string>
     <string name="order_page_text">Tekst op de bestelpagina</string>
     <string name="mail_failed_warning">E-mails aan klanten kunnen nu niet worden verzonden. Nieuwe webbestellingen worden geweigerd en klanten krijgen geen berichten. Controleer de e-maildienst.</string>
+    <string name="share_shop">Winkel delen</string>
+    <string name="share_level_view">Alleen bekijken</string>
+    <string name="share_level_edit">Voorraad en bestellingen</string>
+    <string name="share_level_full">Volledige toegang</string>
+    <string name="share_level_owner">Eigenaar</string>
+    <string name="share_level_view_desc">Voorraad en bestellingen bekijken</string>
+    <string name="share_level_edit_desc">Ook voorraad bijwerken, bestellingen toevoegen en wijzigen, als klaar of geleverd markeren</string>
+    <string name="share_level_full_desc">Alles behalve Vipps-sleutels en delen</string>
     <string name="seller_name">Verkopersnaam</string>
     <string name="seller_name_hint">Zichtbaar voor klanten. Leeg = je gebruikersnaam</string>
     <string name="contact_info">Contactgegevens voor klanten</string>

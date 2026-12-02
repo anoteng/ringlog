@@ -12,7 +12,7 @@
         {% if o.seller_note %}<br><small style="color:#888;">{{ o.seller_note|truncate(40) }}</small>{% endif %}</td>
     <td>{% if o.status == 'waiting' %}{{ o.est|est }}{% elif o.status == 'ready' %}{{ _('Ready') }}{% elif o.status == 'delivered' %}{{ _('Delivered') }}{% else %}{{ _('Cancelled') }}{% endif %}</td>
     <td style="white-space:nowrap;">
-        {% for st, label, cls in actions %}
+        {% for st, label, cls in (actions if can_level(level, 'edit') else []) %}
         <form method="post" action="{{ url_for('sales.order_status', order_id=o.id) }}" class="inline"
               {% if st == 'cancelled' %}onsubmit="return confirm('{{ _('Cancel this order?') }}');"{% endif %}>
             <input type="hidden" name="status" value="{{ st }}">
@@ -30,14 +30,24 @@
 <div class="flash error">{{ _('Emails to customers could not be sent (last failure %(time)s). Customers who order now are asked to try again later, and existing customers don\'t get notices. Check the email service.', time=settings.mail_failed_at.strftime('%d.%m %H:%M')) }}</div>
 {% endif %}
 {% if not settings.enabled %}
-<div class="flash error">{{ _('Sales are turned off. Customers can\'t see your order page.') }} <a href="{{ url_for('sales.setup') }}">{{ _('Settings') }}</a></div>
+<div class="flash error">{{ _('Sales are turned off. Customers can\'t see your order page.') }} {% if can_level(level, 'full') %}<a href="{{ url_for('sales.setup', shop=shop) }}">{{ _('Settings') }}</a>{% endif %}</div>
 {% endif %}
 
 <div class="card">
     <p style="margin-bottom:0.5rem;">
     {% for p in pools %}<strong>{{ p.name }}:</strong> {{ ngettext('%(num)d egg in stock', '%(num)d eggs in stock', p.stock) }}{% if not loop.last %} · {% endif %}{% endfor %}
     </p>
-    {% if not pools %}<p><a href="{{ url_for('sales.setup') }}">{{ _('Set up stock and products first.') }}</a></p>{% endif %}
+    {% if not pools and can_level(level, 'full') %}<p><a href="{{ url_for('sales.setup', shop=shop) }}">{{ _('Set up stock and products first.') }}</a></p>{% endif %}
+    {% if can_level(level, 'edit') %}
+    {% for p in pools %}
+    <form method="post" action="{{ url_for('sales.pool_stock', pool_id=p.id) }}" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:end; margin-top:0.5rem;">
+        <div class="form-group" style="margin:0; width:9rem;"><label style="font-size:0.85rem;">{{ p.name }}: {{ _('Add eggs') }}</label>
+            <input type="number" name="delta" value="{{ p.suggested or '' }}"></div>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Update stock') }}</button>
+        {% if p.suggested %}<small style="color:#666;">{{ _('Suggested: %(n)d saleable eggs logged since the last addition.', n=p.suggested) }}</small>{% endif %}
+    </form>
+    {% endfor %}
+    {% endif %}
 </div>
 
 {% for key, title in [('ready', _('Ready for delivery')), ('waiting', _('Waiting list')), ('done', _('Delivered and cancelled (last 30 days)'))] %}
@@ -64,10 +74,10 @@
 {% endif %}
 {% endfor %}
 
-{% if pools %}
+{% if pools and can_level(level, 'edit') %}
 <div class="card">
     <h3 style="margin-bottom:0.75rem;">{{ _('Add order manually') }}</h3>
-    <form method="post" action="{{ url_for('sales.add_order') }}">
+    <form method="post" action="{{ url_for('sales.add_order', shop=shop) }}">
         <div class="form-row">
             <div class="form-group"><label>{{ _('Product') }}</label>
                 <select name="product_id">{% for p in pools %}{% for pr in p.products if pr.active %}<option value="{{ pr.id }}">{{ pr.name }}</option>{% endfor %}{% endfor %}</select></div>

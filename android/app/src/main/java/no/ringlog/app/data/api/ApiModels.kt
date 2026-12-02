@@ -229,9 +229,24 @@ data class SalesOrder(
 data class SalesResponse(
     val settings: SalesSettings,
     val public_url: String,
+    val shop: String? = null,       // null = the user's own shop
+    val shop_name: String = "",
+    val level: String = "owner",    // view, edit, full, owner
+    val shops: List<SalesShop> = emptyList(),
     val pools: List<SalesPool>,
     val orders: List<SalesOrder>,
 )
+
+data class SalesShop(val shop: String?, val name: String, val level: String, val enabled: Boolean = false)
+
+data class SalesShare(val id: Int, val username: String, val level: String)
+data class SalesShareRequest(val username: String, val level: String)
+
+/** True if [level] includes [need] (view < edit < full < owner). */
+fun salesCan(level: String, need: String): Boolean {
+    val order = listOf("view", "edit", "full", "owner")
+    return order.indexOf(level) >= order.indexOf(need) && order.indexOf(need) >= 0
+}
 
 data class SalesSettingsRequest(
     val enabled: Boolean? = null,

@@ -139,20 +139,29 @@ interface RingLogApi {
 
     // Egg sales
     @GET("sales")
-    suspend fun sales(): Response<SalesResponse>
+    suspend fun sales(@Query("shop") shop: String?): Response<SalesResponse>
 
     @PUT("sales/settings")
-    suspend fun updateSalesSettings(@Body body: SalesSettingsRequest): Response<OkResponse>
+    suspend fun updateSalesSettings(@Query("shop") shop: String?, @Body body: SalesSettingsRequest): Response<OkResponse>
 
     @POST("sales/pools/{id}/stock")
     suspend fun adjustStock(@Path("id") poolId: Int, @Body body: StockRequest): Response<OkResponse>
 
     @POST("sales/orders")
-    suspend fun addOrder(@Body body: NewOrderRequest): Response<SalesOrder>
+    suspend fun addOrder(@Query("shop") shop: String?, @Body body: NewOrderRequest): Response<SalesOrder>
 
     @POST("sales/orders/{id}/status")
     suspend fun setOrderStatus(@Path("id") id: Int, @Body body: OrderStatusRequest): Response<SalesOrder>
 
     @PATCH("sales/orders/{id}")
     suspend fun patchOrder(@Path("id") id: Int, @Body body: OrderPatchRequest): Response<SalesOrder>
+
+    @GET("sales/shares")
+    suspend fun salesShares(): Response<List<SalesShare>>
+
+    @POST("sales/shares")
+    suspend fun addSalesShare(@Body body: SalesShareRequest): Response<List<SalesShare>>
+
+    @DELETE("sales/shares/{id}")
+    suspend fun revokeSalesShare(@Path("id") id: Int): Response<OkResponse>
 }

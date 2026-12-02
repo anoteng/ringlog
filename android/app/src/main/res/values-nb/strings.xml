@@ -257,6 +257,14 @@
     <string name="manual_order">Lagt til manuelt</string>
     <string name="order_page_text">Tekst på bestillingssiden</string>
     <string name="mail_failed_warning">E-post til kunder kan ikke sendes nå. Nye bestillinger fra nettsiden avvises, og kundene får ikke varsler. Sjekk e-posttjenesten.</string>
+    <string name="share_shop">Del butikken</string>
+    <string name="share_level_view">Kun innsyn</string>
+    <string name="share_level_edit">Lager og bestillinger</string>
+    <string name="share_level_full">Full tilgang</string>
+    <string name="share_level_owner">Eier</string>
+    <string name="share_level_view_desc">Se lager og bestillinger</string>
+    <string name="share_level_edit_desc">Også oppdatere lager, legge til og endre bestillinger, merke som klar eller levert</string>
+    <string name="share_level_full_desc">Alt unntatt Vipps-nøkler og deling</string>
     <string name="seller_name">Selgernavn</string>
     <string name="seller_name_hint">Vises for kundene. Tomt = brukernavnet ditt</string>
     <string name="contact_info">Kontaktinfo til kunder</string>

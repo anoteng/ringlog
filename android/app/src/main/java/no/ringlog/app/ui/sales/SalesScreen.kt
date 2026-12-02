@@ -12,6 +12,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -34,6 +36,7 @@ import no.ringlog.app.data.api.SalesPool
 import no.ringlog.app.data.api.SalesResponse
 import no.ringlog.app.data.api.SalesSettings
 import no.ringlog.app.data.api.SalesSettingsRequest
+import no.ringlog.app.data.api.salesCan
 import no.ringlog.app.ui.components.DatePickerField
 import no.ringlog.app.ui.components.ErrorScreen
 import no.ringlog.app.ui.components.LoadingScreen
@@ -77,7 +80,7 @@ private fun Context.shareText(text: String) = runCatching {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SalesScreen(onNewOrder: () -> Unit, vm: SalesViewModel = hiltViewModel()) {
+fun SalesScreen(onNewOrder: () -> Unit, onShareShop: () -> Unit, vm: SalesViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val actionError by vm.actionError.collectAsStateWithLifecycle()
@@ -85,6 +88,9 @@ fun SalesScreen(onNewOrder: () -> Unit, vm: SalesViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { vm.load(showSpinner = false) }
 
     val data = (state as? SalesViewModel.State.Success)?.data
+    val level = data?.level ?: "owner"
+    val canEdit = salesCan(level, "edit")
+    var shopMenu by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var stockPool by remember { mutableStateOf<SalesPool?>(null) }
     var openOrderId by remember { mutableStateOf<Int?>(null) }
@@ -109,13 +115,37 @@ fun SalesScreen(onNewOrder: () -> Unit, vm: SalesViewModel = hiltViewModel()) {
     }
     val openOrder = data?.orders?.firstOrNull { it.id == openOrderId }
     if (openOrder != null) {
-        OrderSheet(openOrder, busy, vm, onDismiss = { openOrderId = null })
+        OrderSheet(openOrder, busy, vm, canEdit, onDismiss = { openOrderId = null })
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.egg_sales)) },
+                title = {
+                    if (data != null && data.shops.size > 1) {
+                        Box {
+                            TextButton(onClick = { shopMenu = true }) {
+                                Text(data.shop_name.ifEmpty { stringResource(R.string.egg_sales) },
+                                     style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                                Icon(Icons.Default.ArrowDropDown, null)
+                            }
+                            DropdownMenu(expanded = shopMenu, onDismissRequest = { shopMenu = false }) {
+                                data.shops.forEach { shop ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column {
+                                                Text(shop.name)
+                                                if (shop.shop != null) Text(shareLevelLabel(shop.level),
+                                                    style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        },
+                                        onClick = { shopMenu = false; vm.selectShop(shop.shop) },
+                                    )
+                                }
+                            }
+                        }
+                    } else Text(stringResource(R.string.egg_sales))
+                },
                 actions = {
                     if (data?.settings?.enabled == true) {
                         IconButton(onClick = { context.shareText(data.public_url) }) {
@@ -125,14 +155,21 @@ fun SalesScreen(onNewOrder: () -> Unit, vm: SalesViewModel = hiltViewModel()) {
                     IconButton(onClick = { vm.load(showSpinner = false) }) {
                         Icon(Icons.Default.Refresh, stringResource(R.string.retry))
                     }
-                    IconButton(onClick = { showSettings = true }, enabled = data != null) {
-                        Icon(Icons.Default.Settings, stringResource(R.string.sales_settings))
+                    if (level == "owner") {
+                        IconButton(onClick = onShareShop) {
+                            Icon(Icons.Default.PersonAdd, stringResource(R.string.share_shop))
+                        }
+                    }
+                    if (salesCan(level, "full")) {
+                        IconButton(onClick = { showSettings = true }, enabled = data != null) {
+                            Icon(Icons.Default.Settings, stringResource(R.string.sales_settings))
+                        }
                     }
                 },
             )
         },
         floatingActionButton = {
-            if (data != null && data.pools.any { p -> p.products.any { it.active } }) {
+            if (data != null && canEdit && data.pools.any { p -> p.products.any { it.active } }) {
                 FloatingActionButton(onClick = onNewOrder) {
                     Icon(Icons.Default.Add, stringResource(R.string.new_order))
                 }
@@ -146,9 +183,9 @@ fun SalesScreen(onNewOrder: () -> Unit, vm: SalesViewModel = hiltViewModel()) {
                 is SalesViewModel.State.Success -> SalesContent(
                     s.data, busy,
                     onEnable = { vm.saveSettings(SalesSettingsRequest(enabled = true)) },
-                    onStock = { stockPool = it },
+                    onStock = { if (canEdit) stockPool = it },
                     onOrder = { openOrderId = it.id },
-                    onOpenWeb = { context.open(SETUP_URL) },
+                    onOpenWeb = { context.open(SETUP_URL + (s.data.shop?.let { "?shop=" + Uri.encode(it) } ?: "")) },
                 )
             }
         }
@@ -181,7 +218,7 @@ private fun SalesContent(
                 }
             }
         }
-        if (!data.settings.enabled) {
+        if (!data.settings.enabled && data.level == "owner") {
             item {
                 Card(Modifier.fillMaxWidth().padding(16.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -191,7 +228,7 @@ private fun SalesContent(
                 }
             }
         }
-        if (data.pools.isEmpty()) {
+        if (data.pools.isEmpty() && salesCan(data.level, "full")) {
             item {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.sales_setup_web))
@@ -199,7 +236,9 @@ private fun SalesContent(
                 }
             }
         }
-        items(data.pools, key = { "pool${it.id}" }) { pool -> PoolCard(pool, busy) { onStock(pool) } }
+        items(data.pools, key = { "pool${it.id}" }) { pool ->
+            PoolCard(pool, busy, salesCan(data.level, "edit")) { onStock(pool) }
+        }
 
         if (ready.isNotEmpty()) {
             item { SectionHeader(stringResource(R.string.section_ready)) }
@@ -221,7 +260,7 @@ private fun SalesContent(
             }
             if (showDone) items(done, key = { it.id }) { OrderRow(it) { onOrder(it) } }
         }
-        if (data.pools.isNotEmpty()) {
+        if (data.pools.isNotEmpty() && salesCan(data.level, "full")) {
             item {
                 TextButton(onClick = onOpenWeb, Modifier.padding(start = 4.dp, top = 16.dp)) {
                     Text(stringResource(R.string.edit_products_web))
@@ -232,7 +271,7 @@ private fun SalesContent(
 }
 
 @Composable
-private fun PoolCard(pool: SalesPool, busy: Boolean, onStock: () -> Unit) {
+private fun PoolCard(pool: SalesPool, busy: Boolean, canEdit: Boolean, onStock: () -> Unit) {
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -243,7 +282,7 @@ private fun PoolCard(pool: SalesPool, busy: Boolean, onStock: () -> Unit) {
                      style = MaterialTheme.typography.bodySmall,
                      color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
-            FilledTonalButton(onClick = onStock, enabled = !busy) { Text(stringResource(R.string.add_eggs)) }
+            if (canEdit) FilledTonalButton(onClick = onStock, enabled = !busy) { Text(stringResource(R.string.add_eggs)) }
         }
     }
 }
@@ -354,7 +393,7 @@ private fun SettingsDialog(settings: SalesSettings, onDismiss: () -> Unit, onSav
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, onDismiss: () -> Unit) {
+private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, canEdit: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var returns by remember(o.id, o.returns_packaging) { mutableStateOf(o.returns_packaging) }
     var note by remember(o.id) { mutableStateOf(o.seller_note.orEmpty()) }
@@ -406,6 +445,7 @@ private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, onDismi
                 }
             }
 
+            if (canEdit) {
             HorizontalDivider()
             when (o.status) {
                 "waiting" -> {
@@ -455,6 +495,15 @@ private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, onDismi
                 },
                 enabled = !busy, modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.save)) }
+            }
         }
     }
 }
+
+@Composable
+fun shareLevelLabel(level: String): String = stringResource(when (level) {
+    "full" -> R.string.share_level_full
+    "edit" -> R.string.share_level_edit
+    "owner" -> R.string.share_level_owner
+    else -> R.string.share_level_view
+})

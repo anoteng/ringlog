@@ -70,7 +70,38 @@
     </script>
 </div>
 
-{% if settings.vipps_allowed %}
+{% if level == 'owner' %}
+<div class="card">
+    <h3 style="margin-bottom:0.5rem;">{{ _('Share the shop') }}</h3>
+    <p style="font-size:0.9rem; color:#555; margin-bottom:0.75rem;">
+        {{ _('View only: see stock and orders. Stock and orders: also update stock, add and edit orders, and mark them ready or delivered. Full access: everything except Vipps keys and sharing.') }}
+    </p>
+    {% if shares %}
+    <table style="margin-bottom:1rem;">
+        {% for sh in shares %}
+        <tr><td>{{ sh.username }}</td><td>{{ share_level_label(sh.level) }}</td>
+            <td style="text-align:right;"><form method="post" class="inline">
+                <input type="hidden" name="action" value="share_remove"><input type="hidden" name="share_id" value="{{ sh.id }}">
+                <button type="submit" class="btn btn-danger btn-sm">{{ _('Remove') }}</button></form></td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+    <form method="post" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:end;">
+        <input type="hidden" name="action" value="share_add">
+        <div class="form-group" style="margin:0; flex:1; min-width:10rem;"><label>{{ _('Username') }}</label>
+            <input type="text" name="username" maxlength="100" required autocapitalize="off"></div>
+        <div class="form-group" style="margin:0;"><label>{{ _('Access') }}</label>
+            <select name="level">
+                <option value="view">{{ share_level_label('view') }}</option>
+                <option value="edit">{{ share_level_label('edit') }}</option>
+                <option value="full">{{ share_level_label('full') }}</option>
+            </select></div>
+        <button type="submit" class="btn btn-primary btn-sm">{{ _('Share') }}</button>
+    </form>
+</div>
+{% endif %}
+
+{% if settings.vipps_allowed and level == 'owner' %}
 <div class="card">
     <h3 style="margin-bottom:0.5rem;">Vipps</h3>
     <p style="font-size:0.9rem; color:#555; margin-bottom:0.75rem;">
@@ -131,8 +162,8 @@
 <div class="card">
     <h3 style="margin-bottom:0.75rem;">{{ p.name }} — {{ ngettext('%(num)d egg in stock', '%(num)d eggs in stock', p.stock) }}</h3>
 
-    <form method="post" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:end; margin-bottom:1rem; padding:0.75rem; background:#f9f6f2; border-radius:6px;">
-        <input type="hidden" name="action" value="stock"><input type="hidden" name="pool_id" value="{{ p.id }}">
+    <form method="post" action="{{ url_for('sales.pool_stock', pool_id=p.id) }}" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:end; margin-bottom:1rem; padding:0.75rem; background:#f9f6f2; border-radius:6px;">
+        <input type="hidden" name="back" value="setup">
         <div class="form-group" style="margin:0; width:9rem;"><label>{{ _('Add eggs') }}</label>
             <input type="number" name="delta" value="{{ p.suggested or '' }}"></div>
         <div class="form-group" style="margin:0; width:9rem;"><label>{{ _('or set stock to') }}</label>

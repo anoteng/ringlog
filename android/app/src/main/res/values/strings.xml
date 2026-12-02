@@ -256,6 +256,14 @@
     <string name="manual_order">Added manually</string>
     <string name="order_page_text">Text on the order page</string>
     <string name="mail_failed_warning">Emails to customers can\'t be sent right now. New web orders are rejected and customers don\'t get notices. Check the email service.</string>
+    <string name="share_shop">Share the shop</string>
+    <string name="share_level_view">View only</string>
+    <string name="share_level_edit">Stock and orders</string>
+    <string name="share_level_full">Full access</string>
+    <string name="share_level_owner">Owner</string>
+    <string name="share_level_view_desc">See stock and orders</string>
+    <string name="share_level_edit_desc">Also update stock, add and edit orders, mark ready or delivered</string>
+    <string name="share_level_full_desc">Everything except Vipps keys and sharing</string>
     <string name="seller_name">Seller name</string>
     <string name="seller_name_hint">Shown to customers. Empty = your username</string>
     <string name="contact_info">Contact info for customers</string>
