@@ -172,6 +172,15 @@ private fun SalesContent(
 
     LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
         if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (data.settings.mail_failed_at != null) {
+            item {
+                Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Text(stringResource(R.string.mail_failed_warning), Modifier.padding(16.dp),
+                         color = MaterialTheme.colorScheme.onErrorContainer)
+                }
+            }
+        }
         if (!data.settings.enabled) {
             item {
                 Card(Modifier.fillMaxWidth().padding(16.dp)) {

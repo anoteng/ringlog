@@ -171,6 +171,7 @@ data class SalesSettings(
     val intro: String,
     val contact_info: String,
     val notify: Boolean,
+    val mail_failed_at: String? = null,
 )
 
 data class SalesProduct(

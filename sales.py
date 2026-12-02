@@ -107,7 +107,8 @@ def order_url(token):
 def settings_for(user_id):
     row = core.get_db().execute("SELECT * FROM sales_settings WHERE user_id=?", (user_id,)).fetchone()
     return row or {"user_id": user_id, "enabled": 0, "shop_name": None, "intro": None,
-                   "contact_info": None, "notify": 1, "vipps_allowed": 0}
+                   "contact_info": None, "notify": 1, "vipps_allowed": 0,
+                   "mail_failed_at": None, "mail_error": None}
 
 
 def save_settings(user_id, **fields):
@@ -379,13 +380,25 @@ def purge_unconfirmed():
 # Email
 # ---------------------------------------------------------------------------
 
-def _send(to, subject, body):
+def _send(seller_id, to, subject, body):
+    """Send an email about one of the seller's orders. Returns False on failure, which is
+    recorded so the seller sees a warning; a later successful send clears it."""
     if not to:
-        return
+        return True
+    db = core.get_db()
     try:
         core.send_email(to=to, subject=subject, body=body)
     except Exception as e:  # never let a mail failure break an order change
         core.app.logger.warning("sales email to %s failed: %s", to, e)
+        db.execute("""INSERT INTO sales_settings (user_id, mail_failed_at, mail_error) VALUES (?, NOW(), ?)
+                      ON DUPLICATE KEY UPDATE mail_failed_at=NOW(), mail_error=VALUES(mail_error)""",
+                   (seller_id, str(e)[:200]))
+        db.commit()
+        return False
+    db.execute("UPDATE sales_settings SET mail_failed_at=NULL, mail_error=NULL "
+               "WHERE user_id=? AND mail_failed_at IS NOT NULL", (seller_id,))
+    db.commit()
+    return True
 
 
 def _order_summary(o):
@@ -416,7 +429,7 @@ def _seller(o):
 def send_confirmation(o):
     seller = _seller(o)
     with force_locale(o["lang"]):
-        _send(o["customer_email"],
+        return _send(o["seller_id"], o["customer_email"],
               _("Confirm your egg order from %(seller)s", seller=seller["name"]),
               _("Hi %(name)s,\n\nPlease confirm your place on the waiting list by opening this link:\n\n"
                 "%(url)s/confirm\n\n%(summary)s\n\n"
@@ -430,12 +443,12 @@ def _notify(o, old, new, by_customer):
     settings = settings_for(seller["id"])
     if new == "waiting" and old == "unconfirmed" and settings["notify"]:
         with force_locale(seller["lang"] or "en"):
-            _send(seller["email"], _("New egg order from %(name)s", name=o["customer_name"]),
+            _send(seller["id"], seller["email"], _("New egg order from %(name)s", name=o["customer_name"]),
                   _("%(name)s joined your waiting list.\n\n%(summary)s\n\n%(url)s",
                     name=o["customer_name"], summary=_order_summary(o), url=f"{BASE_URL}/sales"))
     if new == "cancelled" and by_customer and settings["notify"]:
         with force_locale(seller["lang"] or "en"):
-            _send(seller["email"], _("Egg order cancelled by %(name)s", name=o["customer_name"]),
+            _send(seller["id"], seller["email"], _("Egg order cancelled by %(name)s", name=o["customer_name"]),
                   _("%(name)s cancelled their order.\n\n%(summary)s",
                     name=o["customer_name"], summary=_order_summary(o)))
     if o["source"] != "web":
@@ -447,13 +460,13 @@ def _notify(o, old, new, by_customer):
                 contact = (contact + "\n\n" + _(
                     "You can pay with Vipps on the order page. The amount is only reserved, "
                     "and is charged when you receive the eggs.")).strip()
-            _send(o["customer_email"], _("Your eggs from %(seller)s are ready", seller=seller["name"]),
+            _send(seller["id"], o["customer_email"], _("Your eggs from %(seller)s are ready", seller=seller["name"]),
                   _("Hi %(name)s,\n\nYour eggs are ready.\n\n%(summary)s\n\n%(contact)s\n\n"
                     "Order status: %(url)s\n\n— RingLog",
                     name=o["customer_name"], summary=_order_summary(o), contact=contact,
                     url=order_url(o["token"])))
         if new == "cancelled" and not by_customer and old != "unconfirmed":
-            _send(o["customer_email"], _("Your egg order from %(seller)s was cancelled", seller=seller["name"]),
+            _send(seller["id"], o["customer_email"], _("Your egg order from %(seller)s was cancelled", seller=seller["name"]),
                   _("Hi %(name)s,\n\n%(seller)s has cancelled your order.\n\n%(summary)s\n\n— RingLog",
                     name=o["customer_name"], seller=seller["name"], summary=_order_summary(o)))
 
@@ -712,7 +725,11 @@ def public_order(username):
             order = create_order(seller["id"], product, f["quantity"], f["returns_packaging"],
                                  f["name"], f["email"], f["phone"], f["delivery"], f["delivery_note"],
                                  f["customer_note"], "web", str(get_locale()), ip=ip)
-            send_confirmation(order)
+            if not send_confirmation(order):
+                db.execute("DELETE FROM sales_orders WHERE id=?", (order["id"],))
+                db.commit()
+                raise SalesError(_("We couldn't send the confirmation email, so the order was not "
+                                   "registered. Please try again later or contact the seller."))
             return render_template("sales/public_sent.html", seller=seller, email=f["email"])
         except SalesError as e:
             flash(str(e), "error")
@@ -1096,7 +1113,8 @@ def api_sales():
     return jsonify({
         "settings": {"enabled": bool(s["enabled"]), "shop_name": s["shop_name"] or "",
                      "intro": s["intro"] or "",
-                     "contact_info": s["contact_info"] or "", "notify": bool(s["notify"])},
+                     "contact_info": s["contact_info"] or "", "notify": bool(s["notify"]),
+                     "mail_failed_at": _iso(s["mail_failed_at"])},
         "public_url": public_url(g.user["username"]),
         "pools": [{
             "id": p["id"], "name": p["name"], "stock": p["stock"], "saleable_pct": p["saleable_pct"],

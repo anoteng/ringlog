@@ -26,6 +26,9 @@
 <h2 style="margin-bottom:1rem;">{{ _('Egg sales') }}</h2>
 {% set active = 'queue' %}{% include "sales/_tabs.html" %}
 
+{% if settings.mail_failed_at %}
+<div class="flash error">{{ _('Emails to customers could not be sent (last failure %(time)s). Customers who order now are asked to try again later, and existing customers don\'t get notices. Check the email service.', time=settings.mail_failed_at.strftime('%d.%m %H:%M')) }}</div>
+{% endif %}
 {% if not settings.enabled %}
 <div class="flash error">{{ _('Sales are turned off. Customers can\'t see your order page.') }} <a href="{{ url_for('sales.setup') }}">{{ _('Settings') }}</a></div>
 {% endif %}

@@ -256,6 +256,7 @@
     <string name="send_email">E-post</string>
     <string name="manual_order">Lagt til manuelt</string>
     <string name="order_page_text">Tekst på bestillingssiden</string>
+    <string name="mail_failed_warning">E-post til kunder kan ikke sendes nå. Nye bestillinger fra nettsiden avvises, og kundene får ikke varsler. Sjekk e-posttjenesten.</string>
     <string name="seller_name">Selgernavn</string>
     <string name="seller_name_hint">Vises for kundene. Tomt = brukernavnet ditt</string>
     <string name="contact_info">Kontaktinfo til kunder</string>

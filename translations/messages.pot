@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 10:36+0000\n"
+"POT-Creation-Date: 2026-12-02 11:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -256,51 +256,51 @@ msgstr ""
 msgid "week %(week)d (about %(date)s)"
 msgstr ""
 
-#: sales.py:280 sales.py:1161 sales.py:1179
+#: sales.py:281 sales.py:1179 sales.py:1197
 msgid "Not found."
 msgstr ""
 
-#: sales.py:319
+#: sales.py:320
 msgid "That status change isn't possible."
 msgstr ""
 
-#: sales.py:325
+#: sales.py:326
 msgid "The order was changed in the meantime. Reload and try again."
 msgstr ""
 
-#: sales.py:333
+#: sales.py:334
 #, python-format
 msgid "Vipps: %(error)s. The order was not changed."
 msgstr ""
 
-#: sales.py:337
+#: sales.py:338
 #, python-format
 msgid "Not enough eggs in stock: %(eggs)d needed, %(stock)d available."
 msgstr ""
 
-#: sales.py:396 templates/sales/public_status.html:19
+#: sales.py:409 templates/sales/public_status.html:19
 msgid "Packaging will be returned."
 msgstr ""
 
-#: sales.py:397
+#: sales.py:410
 #, python-format
 msgid "Delivery: %(how)s"
 msgstr ""
 
-#: sales.py:403
+#: sales.py:416
 msgid "pickup"
 msgstr ""
 
-#: sales.py:403
+#: sales.py:416
 msgid "delivery at an agreed place"
 msgstr ""
 
-#: sales.py:420
+#: sales.py:433
 #, python-format
 msgid "Confirm your egg order from %(seller)s"
 msgstr ""
 
-#: sales.py:421
+#: sales.py:434
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -317,12 +317,12 @@ msgid ""
 "— RingLog"
 msgstr ""
 
-#: sales.py:433
+#: sales.py:446
 #, python-format
 msgid "New egg order from %(name)s"
 msgstr ""
 
-#: sales.py:434
+#: sales.py:447
 #, python-format
 msgid ""
 "%(name)s joined your waiting list.\n"
@@ -332,12 +332,12 @@ msgid ""
 "%(url)s"
 msgstr ""
 
-#: sales.py:438
+#: sales.py:451
 #, python-format
 msgid "Egg order cancelled by %(name)s"
 msgstr ""
 
-#: sales.py:439
+#: sales.py:452
 #, python-format
 msgid ""
 "%(name)s cancelled their order.\n"
@@ -345,18 +345,18 @@ msgid ""
 "%(summary)s"
 msgstr ""
 
-#: sales.py:448
+#: sales.py:461
 msgid ""
 "You can pay with Vipps on the order page. The amount is only reserved, "
 "and is charged when you receive the eggs."
 msgstr ""
 
-#: sales.py:450
+#: sales.py:463
 #, python-format
 msgid "Your eggs from %(seller)s are ready"
 msgstr ""
 
-#: sales.py:451
+#: sales.py:464
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -372,12 +372,12 @@ msgid ""
 "— RingLog"
 msgstr ""
 
-#: sales.py:456
+#: sales.py:469
 #, python-format
 msgid "Your egg order from %(seller)s was cancelled"
 msgstr ""
 
-#: sales.py:457
+#: sales.py:470
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -389,156 +389,162 @@ msgid ""
 "— RingLog"
 msgstr ""
 
-#: sales.py:495
+#: sales.py:508
 msgid ""
 "The Vipps keys used for this payment are no longer set up. Handle the "
 "payment in the Vipps portal."
 msgstr ""
 
-#: sales.py:526
+#: sales.py:539
 msgid "Vipps payment started"
 msgstr ""
 
-#: sales.py:527
+#: sales.py:540
 #, python-format
 msgid "%(amount)s reserved in Vipps"
 msgstr ""
 
-#: sales.py:528
+#: sales.py:541
 #, python-format
 msgid "%(amount)s paid with Vipps"
 msgstr ""
 
-#: sales.py:529
+#: sales.py:542
 msgid "Refunded in Vipps"
 msgstr ""
 
-#: sales.py:530
+#: sales.py:543
 msgid "Vipps reservation released"
 msgstr ""
 
-#: sales.py:531
+#: sales.py:544
 msgid "Vipps payment not completed"
 msgstr ""
 
-#: sales.py:587
+#: sales.py:600
 msgid "Fill in all the Vipps keys."
 msgstr ""
 
-#: sales.py:616
+#: sales.py:629
 #, python-format
 msgid "Vipps answered: %(error)s"
 msgstr ""
 
-#: sales.py:652 sales.py:655
+#: sales.py:665 sales.py:668
 msgid "Choose a product and quantity."
 msgstr ""
 
-#: sales.py:657
+#: sales.py:670
 #, python-format
 msgid "Quantity must be between 1 and %(max)d."
 msgstr ""
 
-#: sales.py:662 sales.py:970
+#: sales.py:675 sales.py:987
 msgid "Name is required."
 msgstr ""
 
-#: sales.py:664
+#: sales.py:677
 msgid "Enter a valid email address."
 msgstr ""
 
-#: sales.py:703
+#: sales.py:716
 msgid "Too many orders from your network. Please try again later."
 msgstr ""
 
-#: sales.py:710
+#: sales.py:723
 #, python-format
 msgid "You already have %(n)d open orders with this seller."
 msgstr ""
 
-#: sales.py:761
+#: sales.py:731
+msgid ""
+"We couldn't send the confirmation email, so the order was not registered."
+" Please try again later or contact the seller."
+msgstr ""
+
+#: sales.py:778
 msgid "Thanks! You're on the waiting list."
 msgstr ""
 
-#: sales.py:770
+#: sales.py:787
 msgid "Your order has been cancelled."
 msgstr ""
 
-#: sales.py:780 sales.py:798
+#: sales.py:797 sales.py:815
 msgid "Vipps payment isn't available for this order."
 msgstr ""
 
-#: sales.py:789
+#: sales.py:806
 msgid "This order is already paid."
 msgstr ""
 
-#: sales.py:806
+#: sales.py:823
 msgid "Vipps isn't available right now. Please try again later."
 msgstr ""
 
-#: sales.py:826
+#: sales.py:843
 msgid "Payment reserved. The amount is charged when you receive the eggs."
 msgstr ""
 
-#: sales.py:828
+#: sales.py:845
 msgid "Waiting for confirmation from Vipps. Reload the page in a moment."
 msgstr ""
 
-#: sales.py:830
+#: sales.py:847
 msgid "The payment was not completed."
 msgstr ""
 
-#: sales.py:907
+#: sales.py:924
 msgid "Order added to the waiting list."
 msgstr ""
 
-#: sales.py:948
+#: sales.py:965
 msgid "Order updated."
 msgstr ""
 
-#: sales.py:966
+#: sales.py:983
 msgid "Settings saved."
 msgstr ""
 
-#: sales.py:985 sales.py:1016
+#: sales.py:1002 sales.py:1033
 msgid "Saved."
 msgstr ""
 
-#: sales.py:992
+#: sales.py:1009
 msgid "Stock updated."
 msgstr ""
 
-#: sales.py:999
+#: sales.py:1016
 msgid ""
 "This stock has orders and can't be deleted. Deactivate its products "
 "instead."
 msgstr ""
 
-#: sales.py:1005
+#: sales.py:1022
 msgid "Name, pack size and price are required."
 msgstr ""
 
-#: sales.py:1023
+#: sales.py:1040
 msgid "This product has orders and can't be deleted. Deactivate it instead."
 msgstr ""
 
-#: sales.py:1029
+#: sales.py:1046
 msgid "Vipps keys saved and verified."
 msgstr ""
 
-#: sales.py:1032
+#: sales.py:1049
 msgid "The connection to Vipps works."
 msgstr ""
 
-#: sales.py:1035
+#: sales.py:1052
 msgid "Vipps keys removed."
 msgstr ""
 
-#: sales.py:1037 sales.py:1136
+#: sales.py:1054 sales.py:1154
 msgid "Invalid number."
 msgstr ""
 
-#: sales.py:1186
+#: sales.py:1204
 msgid "Invalid date."
 msgstr ""
 
@@ -561,7 +567,7 @@ msgid "Egg sales"
 msgstr ""
 
 #: templates/base.html:106 templates/hatch_view.html:75
-#: templates/sales/queue.html:30 templates/sales/setup.html:7
+#: templates/sales/queue.html:33 templates/sales/setup.html:7
 msgid "Settings"
 msgstr ""
 
@@ -710,7 +716,7 @@ msgstr ""
 #: templates/batch_add.html:76 templates/delete_confirm.html:24
 #: templates/delete_flock_confirm.html:18 templates/flocks.html:24
 #: templates/form.html:117 templates/hatch_form.html:95
-#: templates/sales/queue.html:49 templates/sales/queue.html:51
+#: templates/sales/queue.html:52 templates/sales/queue.html:54
 msgid "Cancel"
 msgstr ""
 
@@ -1132,7 +1138,7 @@ msgstr ""
 #: templates/flocks.html:32 templates/form.html:16 templates/hatch_form.html:11
 #: templates/hatches.html:30 templates/index.html:79
 #: templates/sales/order_edit.html:9 templates/sales/public_order.html:54
-#: templates/sales/queue.html:75 templates/sales/setup.html:106
+#: templates/sales/queue.html:78 templates/sales/setup.html:106
 #: templates/sales/setup.html:121 templates/sales/setup.html:165
 msgid "Name"
 msgstr ""
@@ -1186,7 +1192,7 @@ msgid "Enter your email address and we'll send you a reset link."
 msgstr ""
 
 #: templates/forgot_password.html:8 templates/sales/order_edit.html:15
-#: templates/sales/public_order.html:58 templates/sales/queue.html:79
+#: templates/sales/public_order.html:58 templates/sales/queue.html:82
 #: templates/settings.html:9
 msgid "Email address"
 msgstr ""
@@ -1240,7 +1246,7 @@ msgid "Approximate date"
 msgstr ""
 
 #: templates/form.html:72 templates/hatches.html:35
-#: templates/sales/public_status.html:6 templates/sales/queue.html:45
+#: templates/sales/public_status.html:6 templates/sales/queue.html:48
 msgid "Status"
 msgstr ""
 
@@ -1914,7 +1920,7 @@ msgstr ""
 msgid "Add a note…"
 msgstr ""
 
-#: templates/sales/queue.html:87 templates/sales/setup.html:147
+#: templates/sales/queue.html:90 templates/sales/setup.html:147
 #: templates/sales/setup.html:166 templates/view.html:92
 msgid "Add"
 msgstr ""
@@ -1923,7 +1929,7 @@ msgstr ""
 msgid "No notes yet."
 msgstr ""
 
-#: templates/sales/_tabs.html:2 templates/sales/queue.html:40
+#: templates/sales/_tabs.html:2 templates/sales/queue.html:43
 msgid "Waiting list"
 msgstr ""
 
@@ -1936,7 +1942,7 @@ msgid "Public order page"
 msgstr ""
 
 #: templates/sales/order_edit.html:4 templates/sales/public_status.html:18
-#: templates/sales/queue.html:45
+#: templates/sales/queue.html:48
 msgid "Order"
 msgstr ""
 
@@ -1945,7 +1951,7 @@ msgid "Payment"
 msgstr ""
 
 #: templates/sales/order_edit.html:11 templates/sales/public_order.html:64
-#: templates/sales/queue.html:76
+#: templates/sales/queue.html:79
 msgid "Phone"
 msgstr ""
 
@@ -1953,7 +1959,7 @@ msgstr ""
 msgid "Delivery place / note"
 msgstr ""
 
-#: templates/sales/order_edit.html:22 templates/sales/queue.html:84
+#: templates/sales/order_edit.html:22 templates/sales/queue.html:87
 msgid "Packaging returned"
 msgstr ""
 
@@ -1969,7 +1975,7 @@ msgstr ""
 msgid "Message from customer"
 msgstr ""
 
-#: templates/sales/order_edit.html:28 templates/sales/queue.html:86
+#: templates/sales/order_edit.html:28 templates/sales/queue.html:89
 msgid "Private note"
 msgstr ""
 
@@ -1987,7 +1993,7 @@ msgid "No eggs are for sale right now."
 msgstr ""
 
 #: templates/sales/public_order.html:13 templates/sales/public_order.html:36
-#: templates/sales/queue.html:69
+#: templates/sales/queue.html:72
 msgid "Product"
 msgstr ""
 
@@ -2015,7 +2021,7 @@ msgstr ""
 msgid "Join the waiting list"
 msgstr ""
 
-#: templates/sales/public_order.html:44 templates/sales/queue.html:71
+#: templates/sales/public_order.html:44 templates/sales/queue.html:74
 msgid "Quantity (packs)"
 msgstr ""
 
@@ -2024,18 +2030,18 @@ msgid "I will return the packaging (lower price where offered)"
 msgstr ""
 
 #: templates/sales/public_order.html:68 templates/sales/public_status.html:21
-#: templates/sales/queue.html:10 templates/sales/queue.html:45
-#: templates/sales/queue.html:80
+#: templates/sales/queue.html:10 templates/sales/queue.html:48
+#: templates/sales/queue.html:83
 msgid "Delivery"
 msgstr ""
 
 #: templates/sales/public_order.html:70 templates/sales/public_status.html:22
-#: templates/sales/queue.html:10 templates/sales/queue.html:81
+#: templates/sales/queue.html:10 templates/sales/queue.html:84
 msgid "Pickup"
 msgstr ""
 
 #: templates/sales/public_order.html:71 templates/sales/public_status.html:22
-#: templates/sales/queue.html:81
+#: templates/sales/queue.html:84
 msgid "Delivery at an agreed place"
 msgstr ""
 
@@ -2086,7 +2092,7 @@ msgid "Ready!"
 msgstr ""
 
 #: templates/sales/public_status.html:11 templates/sales/queue.html:13
-#: templates/sales/queue.html:49 templates/sales/queue.html:51
+#: templates/sales/queue.html:52 templates/sales/queue.html:54
 msgid "Delivered"
 msgstr ""
 
@@ -2127,46 +2133,54 @@ msgstr ""
 msgid "returns packaging"
 msgstr ""
 
-#: templates/sales/queue.html:13 templates/sales/queue.html:51
+#: templates/sales/queue.html:13 templates/sales/queue.html:54
 msgid "Ready"
 msgstr ""
 
 #: templates/sales/queue.html:30
+#, python-format
+msgid ""
+"Emails to customers could not be sent (last failure %(time)s). Customers "
+"who order now are asked to try again later, and existing customers don't "
+"get notices. Check the email service."
+msgstr ""
+
+#: templates/sales/queue.html:33
 msgid "Sales are turned off. Customers can't see your order page."
 msgstr ""
 
-#: templates/sales/queue.html:35 templates/sales/setup.html:87
+#: templates/sales/queue.html:38 templates/sales/setup.html:87
 #, python-format
 msgid "%(num)d egg in stock"
 msgid_plural "%(num)d eggs in stock"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/sales/queue.html:37
+#: templates/sales/queue.html:40
 msgid "Set up stock and products first."
 msgstr ""
 
-#: templates/sales/queue.html:40
+#: templates/sales/queue.html:43
 msgid "Ready for delivery"
 msgstr ""
 
-#: templates/sales/queue.html:40
+#: templates/sales/queue.html:43
 msgid "Delivered and cancelled (last 30 days)"
 msgstr ""
 
-#: templates/sales/queue.html:45
+#: templates/sales/queue.html:48
 msgid "Customer"
 msgstr ""
 
-#: templates/sales/queue.html:49
+#: templates/sales/queue.html:52
 msgid "Back to queue"
 msgstr ""
 
-#: templates/sales/queue.html:53
+#: templates/sales/queue.html:56
 msgid "Undo delivery"
 msgstr ""
 
-#: templates/sales/queue.html:66
+#: templates/sales/queue.html:69
 msgid "Add order manually"
 msgstr ""
 
