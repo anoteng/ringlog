@@ -220,6 +220,11 @@
     <string name="share_order_page">Bestelpagina delen</string>
     <string name="sales_settings">Verkoopinstellingen</string>
     <string name="new_order">Nieuwe bestelling</string>
+    <string name="edit_order">Bestelling bewerken</string>
+    <string name="order_not_found">Bestelling niet gevonden.</string>
+    <string name="items_locked_done">Geleverde of geannuleerde bestellingen kunnen niet worden gewijzigd, behalve klantgegevens en notities.</string>
+    <string name="items_locked_payment">Voor deze bestelling is een Vipps-betaling gestart. Zet hem eerst terug op de wachtlijst, dan wordt de betaling vrijgegeven.</string>
+    <string name="items_ready_stock">De bestelling is klaar, dus de voorraad wordt aangepast als je product of aantal wijzigt.</string>
     <string name="rate_per_day">Ongeveer %1$s verkoopbare eieren per dag</string>
     <string name="add_eggs">Eieren toevoegen</string>
     <string name="set_stock">Voorraad instellen op</string>

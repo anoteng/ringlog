@@ -300,6 +300,7 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore, sales: 
                 SalesScreen(
                     onNewOrder = { navController.navigate("sales/new-order") },
                     onShareShop = { navController.navigate("sales/share") },
+                    onEditOrder = { id -> navController.navigate("sales/order/$id") },
                 )
             }
             composable("sales/share") {
@@ -307,6 +308,12 @@ private fun RingLogNavHost(auth: AuthRepository, tokenStore: TokenStore, sales: 
             }
             composable("sales/new-order") {
                 SalesOrderFormScreen(onBack = { navController.popBackStack() })
+            }
+            composable("sales/order/{id}") { entry ->
+                SalesOrderFormScreen(
+                    orderId = entry.arguments?.getString("id")?.toIntOrNull(),
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable("account") {
                 val scope = rememberCoroutineScope()

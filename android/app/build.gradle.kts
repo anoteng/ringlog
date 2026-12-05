@@ -22,8 +22,8 @@ android {
         applicationId = "no.ringlog.app"
         minSdk        = 26
         targetSdk     = 36
-        versionCode   = 41
-        versionName   = "1.18.0"
+        versionCode   = 42
+        versionName   = "1.19.0"
         buildConfigField("String", "API_BASE_URL", "\"https://ringlog.no/api/v1/\"")
     }
 

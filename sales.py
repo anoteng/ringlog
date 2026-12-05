@@ -375,6 +375,128 @@ def set_returns_packaging(order, returns):
                           (1 if returns else 0, price, order["id"]))
 
 
+EDITABLE_ITEMS = ("unconfirmed", "waiting", "ready")
+
+
+def _payment_open(o):
+    """True while a Vipps payment is started or holds a reservation, so the amount is fixed."""
+    return bool(o["vipps_ref"]) and pay_status(o) in ("pending", "reserved") \
+        and not _stale_test_payment(o)
+
+
+def update_order(order, src, partial=False):
+    """Edit an order from a form or JSON dict. With partial=True only keys present in src
+    are changed (API PATCH); otherwise every editable field is taken from src (web form).
+    Product, quantity and packaging can be changed until the order is delivered; stock
+    already taken for a ready order is moved accordingly."""
+    db = core.get_db()
+    has = (lambda k: k in src) if partial else (lambda k: True)
+    o = db.execute("SELECT * FROM sales_orders WHERE id=? FOR UPDATE", (order["id"],)).fetchone()
+    if not o:
+        db.commit()
+        raise SalesError(_("Not found."))
+    sets, args = [], []
+
+    def put(col, val):
+        sets.append(f"{col}=?")
+        args.append(val)
+
+    # Product, quantity and packaging (affect price and stock)
+    product = None
+    try:
+        product_id = int(src.get("product_id") or 0) if has("product_id") else o["product_id"]
+        quantity = int(src.get("quantity") or 0) if has("quantity") else o["quantity"]
+    except (TypeError, ValueError):
+        db.commit()
+        raise SalesError(_("Choose a product and quantity."))
+    if not partial or has("returns_packaging"):
+        returns = src.get("returns_packaging") in (True, "1", "on", "true", 1)
+    else:
+        returns = bool(o["returns_packaging"])
+    if product_id != o["product_id"] or quantity != o["quantity"] \
+            or returns != bool(o["returns_packaging"]):
+        if o["status"] not in EDITABLE_ITEMS:
+            db.commit()
+            raise SalesError(_("Delivered or cancelled orders can't be changed."))
+        if _payment_open(o):
+            db.commit()
+            raise SalesError(_("A Vipps payment has been started for this order. "
+                               "Set it back to waiting first, which releases the payment."))
+        product = own_product(product_id, o["seller_id"])
+        if not product or (not product["active"] and product_id != o["product_id"]):
+            db.commit()
+            raise SalesError(_("Choose a product and quantity."))
+        if not 1 <= quantity <= MAX_PACKS:
+            db.commit()
+            raise SalesError(_("Quantity must be between 1 and %(max)d.", max=MAX_PACKS))
+        returns = returns and product["price_return"] is not None
+        eggs = quantity * product["pack_size"]
+        if product_id != o["product_id"] or returns != bool(o["returns_packaging"]):
+            price = product["price_return"] if returns else product["price"]
+        else:
+            price = o["unit_price"]  # quantity only: keep the agreed price
+        if o["status"] == "ready":
+            old_pool = db.execute("SELECT pool_id FROM sales_products WHERE id=?",
+                                  (o["product_id"],)).fetchone()["pool_id"]
+            new_pool = product["pool_id"]
+            pools = {r["id"]: r for r in db.execute(
+                "SELECT * FROM sales_pools WHERE id IN (?, ?) ORDER BY id FOR UPDATE",
+                (old_pool, new_pool)).fetchall()}
+            need = eggs - (o["eggs"] if new_pool == old_pool else 0)
+            if need > pools[new_pool]["stock"]:
+                db.commit()
+                raise SalesError(_("Not enough eggs in stock: %(eggs)d needed, %(stock)d available.",
+                                   eggs=need, stock=pools[new_pool]["stock"]))
+            if new_pool == old_pool:
+                if eggs != o["eggs"]:
+                    _log_stock(new_pool, o["eggs"] - eggs, "adjust", o["id"])
+            else:
+                _log_stock(old_pool, o["eggs"], "unready", o["id"])
+                _log_stock(new_pool, -eggs, "ready", o["id"])
+        put("product_id", product_id)
+        put("quantity", quantity)
+        put("eggs", eggs)
+        put("returns_packaging", 1 if returns else 0)
+        put("unit_price", price)
+
+    # Customer details and notes
+    if has("customer_name"):
+        name = _clean(src.get("customer_name"), 100)
+        if not name:
+            db.commit()
+            raise SalesError(_("Name is required."))
+        put("customer_name", name)
+    if has("customer_email"):
+        email = _clean(src.get("customer_email"), 254)
+        if email and not EMAIL_RE.match(email):
+            db.commit()
+            raise SalesError(_("Enter a valid email address."))
+        if not email and o["source"] == "web":
+            email = o["customer_email"]  # the customer's own link and receipts depend on it
+        put("customer_email", email or None)
+    if has("customer_phone"):
+        put("customer_phone", _clean(src.get("customer_phone"), 30) or None)
+    if has("delivery"):
+        put("delivery", "meet" if src.get("delivery") == "meet" else "pickup")
+    if has("delivery_note"):
+        put("delivery_note", _clean(src.get("delivery_note"), 500) or None)
+    if has("seller_note"):
+        put("seller_note", _clean(src.get("seller_note"), 2000) or None)
+    if has("est_override"):
+        est = src.get("est_override") or None
+        try:
+            est = date.fromisoformat(est) if est else None
+        except (TypeError, ValueError):
+            db.commit()
+            raise SalesError(_("Invalid date."))
+        put("est_override", est)
+
+    if sets:
+        db.execute(f"UPDATE sales_orders SET {', '.join(sets)} WHERE id=?", (*args, o["id"]))
+    db.commit()
+    return own_order(o["id"], o["seller_id"])
+
+
 def purge_unconfirmed():
     db = core.get_db()
     db.execute("DELETE FROM sales_orders WHERE status='unconfirmed' AND created_at < NOW() - INTERVAL ? HOUR",
@@ -1106,26 +1228,20 @@ def order_status(order_id):
 def order_edit(order_id):
     o, owner = order_access(order_id, "view" if request.method == "GET" else "edit")
     if request.method == "POST":
-        est = request.form.get("est_override") or None
         try:
-            est = date.fromisoformat(est) if est else None
-        except ValueError:
-            est = None
-        db = core.get_db()
-        db.execute(
-            """UPDATE sales_orders SET est_override=?, seller_note=?, customer_name=?,
-                      customer_email=?, customer_phone=?, delivery_note=? WHERE id=?""",
-            (est, _clean(request.form.get("seller_note"), 2000) or None,
-             _clean(request.form.get("customer_name"), 100) or o["customer_name"],
-             _clean(request.form.get("customer_email"), 254) or None,
-             _clean(request.form.get("customer_phone"), 30) or None,
-             _clean(request.form.get("delivery_note"), 500) or None, order_id))
-        set_returns_packaging(o, request.form.get("returns_packaging") == "on")
-        db.commit()
-        flash(_("Order updated."), "success")
-        return redirect(url_for("sales.queue", shop=shop_param(owner)))
+            update_order(o, request.form)
+            flash(_("Order updated."), "success")
+            return redirect(url_for("sales.queue", shop=shop_param(owner)))
+        except SalesError as e:
+            flash(str(e), "error")
+            return redirect(url_for("sales.order_edit", order_id=order_id))
+    pools = pools_for(owner["id"])
+    for p in pools:
+        p["products"] = [pr for pr in p["products"] if pr["active"] or pr["id"] == o["product_id"]]
     return render_template("sales/order_edit.html", o=o, shop=shop_param(owner),
-                           can_edit=can(g.shop_level, "edit"))
+                           can_edit=can(g.shop_level, "edit"), pools=pools,
+                           items_editable=o["status"] in EDITABLE_ITEMS and not _payment_open(o),
+                           max_packs=MAX_PACKS)
 
 
 @bp.route("/sales/pool/<int:pool_id>/stock", methods=["POST"])
@@ -1404,21 +1520,11 @@ def api_order_status(order_id):
 @core.api_login_required
 def api_order_patch(order_id):
     o, owner = order_access(order_id, "edit")
-    f = request.get_json(silent=True) or {}
-    db = core.get_db()
-    if "est_override" in f:
-        try:
-            est = date.fromisoformat(f["est_override"]) if f["est_override"] else None
-        except (TypeError, ValueError):
-            return _api_error(_("Invalid date."))
-        db.execute("UPDATE sales_orders SET est_override=? WHERE id=?", (est, order_id))
-    if "seller_note" in f:
-        db.execute("UPDATE sales_orders SET seller_note=? WHERE id=?",
-                   (_clean(f["seller_note"], 2000) or None, order_id))
-    if "returns_packaging" in f:
-        set_returns_packaging(o, bool(f["returns_packaging"]))
-    db.commit()
-    return jsonify(_order_json(own_order(order_id, owner["id"])))
+    try:
+        o = update_order(o, request.get_json(silent=True) or {}, partial=True)
+    except SalesError as e:
+        return _api_error(e, 409)
+    return jsonify(_order_json(o))
 
 
 @bp.route("/api/v1/sales/shares", methods=["GET", "POST"])

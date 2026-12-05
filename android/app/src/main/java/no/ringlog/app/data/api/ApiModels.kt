@@ -277,4 +277,11 @@ data class OrderPatchRequest(
     val est_override: String? = null,
     val seller_note: String? = null,
     val returns_packaging: Boolean? = null,
+    val product_id: Int? = null,
+    val quantity: Int? = null,
+    val customer_name: String? = null,
+    val customer_email: String? = null,   // "" clears (kept for web orders)
+    val customer_phone: String? = null,
+    val delivery: String? = null,
+    val delivery_note: String? = null,
 )

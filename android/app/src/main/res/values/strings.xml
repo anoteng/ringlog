@@ -219,6 +219,11 @@
     <string name="share_order_page">Share order page</string>
     <string name="sales_settings">Sales settings</string>
     <string name="new_order">New order</string>
+    <string name="edit_order">Edit order</string>
+    <string name="order_not_found">Order not found.</string>
+    <string name="items_locked_done">Delivered or cancelled orders can\'t be changed, except customer details and notes.</string>
+    <string name="items_locked_payment">A Vipps payment has been started for this order. Move it back to the waiting list first, which releases the payment.</string>
+    <string name="items_ready_stock">The order is ready, so stock is adjusted if you change the product or quantity.</string>
     <string name="rate_per_day">About %1$s saleable eggs per day</string>
     <string name="add_eggs">Add eggs</string>
     <string name="set_stock">Set stock to</string>

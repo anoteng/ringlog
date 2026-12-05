@@ -220,6 +220,11 @@
     <string name="share_order_page">Del bestillingssiden</string>
     <string name="sales_settings">Innstillinger for salg</string>
     <string name="new_order">Ny bestilling</string>
+    <string name="edit_order">Endre bestilling</string>
+    <string name="order_not_found">Fant ikke bestillingen.</string>
+    <string name="items_locked_done">Leverte eller kansellerte bestillinger kan ikke endres, bortsett fra kundeinfo og notater.</string>
+    <string name="items_locked_payment">En Vipps-betaling er startet for denne bestillingen. Flytt den tilbake til ventelisten først, da frigis betalingen.</string>
+    <string name="items_ready_stock">Bestillingen er klar, så lageret justeres hvis du endrer produkt eller antall.</string>
     <string name="rate_per_day">Ca. %1$s salgbare egg per dag</string>
     <string name="add_eggs">Legg til egg</string>
     <string name="set_stock">Sett lageret til</string>

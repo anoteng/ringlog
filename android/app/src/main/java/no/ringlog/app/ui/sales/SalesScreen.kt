@@ -80,7 +80,8 @@ private fun Context.shareText(text: String) = runCatching {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SalesScreen(onNewOrder: () -> Unit, onShareShop: () -> Unit, vm: SalesViewModel = hiltViewModel()) {
+fun SalesScreen(onNewOrder: () -> Unit, onShareShop: () -> Unit, onEditOrder: (Int) -> Unit,
+                vm: SalesViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val actionError by vm.actionError.collectAsStateWithLifecycle()
@@ -115,7 +116,8 @@ fun SalesScreen(onNewOrder: () -> Unit, onShareShop: () -> Unit, vm: SalesViewMo
     }
     val openOrder = data?.orders?.firstOrNull { it.id == openOrderId }
     if (openOrder != null) {
-        OrderSheet(openOrder, busy, vm, canEdit, onDismiss = { openOrderId = null })
+        OrderSheet(openOrder, busy, vm, canEdit, onDismiss = { openOrderId = null },
+                   onEdit = { openOrderId = null; onEditOrder(openOrder.id) })
     }
 
     Scaffold(
@@ -393,7 +395,8 @@ private fun SettingsDialog(settings: SalesSettings, onDismiss: () -> Unit, onSav
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, canEdit: Boolean, onDismiss: () -> Unit) {
+private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, canEdit: Boolean,
+                       onDismiss: () -> Unit, onEdit: () -> Unit) {
     val context = LocalContext.current
     var returns by remember(o.id, o.returns_packaging) { mutableStateOf(o.returns_packaging) }
     var note by remember(o.id) { mutableStateOf(o.seller_note.orEmpty()) }
@@ -446,6 +449,9 @@ private fun OrderSheet(o: SalesOrder, busy: Boolean, vm: SalesViewModel, canEdit
             }
 
             if (canEdit) {
+            OutlinedButton(onClick = onEdit, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.edit_order))
+            }
             HorizontalDivider()
             when (o.status) {
                 "waiting" -> {
