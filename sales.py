@@ -366,13 +366,26 @@ def change_status(order, new, by_customer=False):
     return updated
 
 
+def returns_price(order, product, returns):
+    """Unit price after switching the packaging-return option. Keeps the price agreed at
+    order time and only applies the product's current return discount, so later price
+    changes don't affect orders already in the queue."""
+    if returns == bool(order["returns_packaging"]):
+        return order["unit_price"]
+    if product["price_return"] is None:  # return option removed since the order was placed
+        return product["price"]
+    discount = product["price"] - product["price_return"]
+    return max(order["unit_price"] + (-discount if returns else discount), 0)
+
+
 def set_returns_packaging(order, returns):
     product = core.get_db().execute("SELECT * FROM sales_products WHERE id=?",
                                     (order["product_id"],)).fetchone()
     returns = bool(returns) and product["price_return"] is not None
-    price = product["price_return"] if returns else product["price"]
+    if returns == bool(order["returns_packaging"]):
+        return  # unchanged: keep the agreed price
     core.get_db().execute("UPDATE sales_orders SET returns_packaging=?, unit_price=? WHERE id=?",
-                          (1 if returns else 0, price, order["id"]))
+                          (1 if returns else 0, returns_price(order, product, returns), order["id"]))
 
 
 EDITABLE_ITEMS = ("unconfirmed", "waiting", "ready")
@@ -431,10 +444,10 @@ def update_order(order, src, partial=False):
             raise SalesError(_("Quantity must be between 1 and %(max)d.", max=MAX_PACKS))
         returns = returns and product["price_return"] is not None
         eggs = quantity * product["pack_size"]
-        if product_id != o["product_id"] or returns != bool(o["returns_packaging"]):
+        if product_id != o["product_id"]:
             price = product["price_return"] if returns else product["price"]
-        else:
-            price = o["unit_price"]  # quantity only: keep the agreed price
+        else:  # same product: keep the agreed price, adjusting only for packaging return
+            price = returns_price(o, product, returns)
         if o["status"] == "ready":
             old_pool = db.execute("SELECT pool_id FROM sales_products WHERE id=?",
                                   (o["product_id"],)).fetchone()["pool_id"]
