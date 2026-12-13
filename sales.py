@@ -846,6 +846,60 @@ def parse_order_fields(src, seller_id, require_email):
 # Public pages
 # ---------------------------------------------------------------------------
 
+def add_public_estimates(seller_id, pools):
+    """Per pool: queue_orders, queue_eggs, free_eggs (stock not promised to the queue), rate,
+    est_new (estimate for a new order of the smallest pack) and per product est_new."""
+    waiting = {r["pool_id"]: r for r in core.get_db().execute(
+        """SELECT pr.pool_id, COUNT(*) AS orders, SUM(o.eggs) AS eggs
+           FROM sales_orders o JOIN sales_products pr ON pr.id=o.product_id
+           WHERE o.seller_id=? AND o.status='waiting' GROUP BY pr.pool_id""",
+        (seller_id,)).fetchall()}
+    today = date.today()
+    for p in pools:
+        w = waiting.get(p["id"])
+        p["queue_orders"] = w["orders"] if w else 0
+        p["queue_eggs"] = int(w["eggs"]) if w else 0
+        p["free_eggs"] = max(max(p["stock"], 0) - p["queue_eggs"], 0)
+        p["rate"] = rate = daily_rate(p)
+        p["product_est"] = {}
+        for pr in p["products"]:
+            shortfall = p["queue_eggs"] + pr["pack_size"] - max(p["stock"], 0)
+            p["product_est"][pr["id"]] = today if shortfall <= 0 else (
+                today + timedelta(days=math.ceil(shortfall / rate)) if rate > 0 else None)
+        p["est_new"] = p["product_est"][p["products"][0]["id"]] if p["products"] else None
+
+
+@bp.route("/egg/<username>/status.json")
+def public_status_json(username):
+    """Public, read-only stock and waiting-time summary for a shop (same data as the order
+    page, plus free stock). No customer data. CORS open so other sites can show it."""
+    seller = _public_seller(username)
+    pools = [p for p in pools_for(seller["id"], active_only=True) if p["products"]]
+    add_public_estimates(seller["id"], pools)
+    resp = jsonify({
+        "shop": seller["name"],
+        "order_url": public_url(seller["username"]),
+        "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "pools": [{
+            "name": p["name"],
+            "free_eggs": p["free_eggs"],
+            "queue_orders": p["queue_orders"],
+            "queue_eggs": p["queue_eggs"],
+            "eggs_per_day": round(p["rate"], 1),
+            "est_new_order": _iso(p["est_new"]),
+            "products": [{
+                "name": pr["name"], "pack_size": pr["pack_size"],
+                "price": pr["price"] / 100,
+                "price_return": pr["price_return"] / 100 if pr["price_return"] is not None else None,
+                "est_new_order": _iso(p["product_est"][pr["id"]]),
+            } for pr in p["products"]],
+        } for p in pools],
+    })
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
+
+
 def _public_seller(username):
     seller = core.get_db().execute(SELLER_SELECT + " WHERE u.username=?", (username,)).fetchone()
     if not seller or not settings_for(seller["id"])["enabled"]:
@@ -892,19 +946,7 @@ def public_order(username):
         except SalesError as e:
             flash(str(e), "error")
 
-    waiting = {r["pool_id"]: r for r in core.get_db().execute(
-        """SELECT pr.pool_id, COUNT(*) AS orders, SUM(o.eggs) AS eggs
-           FROM sales_orders o JOIN sales_products pr ON pr.id=o.product_id
-           WHERE o.seller_id=? AND o.status='waiting' GROUP BY pr.pool_id""",
-        (seller["id"],)).fetchall()}
-    for p in pools:
-        w = waiting.get(p["id"])
-        p["queue_orders"] = w["orders"] if w else 0
-        rate = daily_rate(p)
-        # estimate for a new order of the smallest pack
-        shortfall = (int(w["eggs"]) if w else 0) + p["products"][0]["pack_size"] - max(p["stock"], 0)
-        p["est_new"] = date.today() if shortfall <= 0 else (
-            date.today() + timedelta(days=math.ceil(shortfall / rate)) if rate > 0 else None)
+    add_public_estimates(seller["id"], pools)
     return render_template("sales/public_order.html", seller=seller, settings=settings, info=settings,
                            pools=pools, form=form, max_packs=MAX_PACKS)
 
