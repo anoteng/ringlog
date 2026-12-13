@@ -881,6 +881,7 @@ def public_status_json(username):
         "order_url": public_url(seller["username"]),
         "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "pools": [{
+            "id": p["id"],
             "name": p["name"],
             "free_eggs": p["free_eggs"],
             "queue_orders": p["queue_orders"],
@@ -888,7 +889,7 @@ def public_status_json(username):
             "eggs_per_day": round(p["rate"], 1),
             "est_new_order": _iso(p["est_new"]),
             "products": [{
-                "name": pr["name"], "pack_size": pr["pack_size"],
+                "id": pr["id"], "name": pr["name"], "pack_size": pr["pack_size"],
                 "price": pr["price"] / 100,
                 "price_return": pr["price_return"] / 100 if pr["price_return"] is not None else None,
                 "est_new_order": _iso(p["product_est"][pr["id"]]),
