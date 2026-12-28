@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  RingLog\n"
 "Report-Msgid-Bugs-To: ringlog@noteng.no\n"
-"POT-Creation-Date: 2026-12-05 09:38+0000\n"
+"POT-Creation-Date: 2026-12-28 21:05+0000\n"
 "PO-Revision-Date: 2026-03-13 12:35+0000\n"
 "Last-Translator: RingLog <ringlog@noteng.no>\n"
 "Language: nb\n"
@@ -16,197 +16,197 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:225
+#: app.py:236
 msgid "Please log in to continue."
 msgstr "Vennligst logg inn for å fortsette."
 
-#: app.py:404
+#: app.py:415
 msgid "You must accept the Terms of Use to register."
 msgstr "Du må godta bruksvilkårene for å registrere deg."
 
-#: app.py:406
+#: app.py:417
 msgid "Username must be at least 3 characters."
 msgstr "Brukernavnet må være minst 3 tegn."
 
-#: app.py:408
+#: app.py:419
 msgid "Username may only contain letters, numbers, and underscores."
 msgstr "Brukernavnet kan bare inneholde bokstaver, tall og understrek."
 
-#: app.py:410 app.py:538
+#: app.py:421 app.py:551
 msgid "Password must be at least 8 characters."
 msgstr "Passordet må være minst 8 tegn."
 
-#: app.py:412 app.py:540 templates/register.html:44
+#: app.py:423 app.py:553 templates/register.html:44
 msgid "Passwords do not match."
 msgstr "Passordene stemmer ikke overens."
 
-#: app.py:424
+#: app.py:435
 #, python-format
 msgid "Welcome, %(name)s!"
 msgstr "Velkommen, %(name)s!"
 
-#: app.py:428
+#: app.py:439
 msgid "That email address is already registered."
 msgstr "Den e-postadressen er allerede registrert."
 
-#: app.py:430
+#: app.py:441
 msgid "Username already taken."
 msgstr "Brukernavnet er allerede i bruk."
 
-#: app.py:442
+#: app.py:453
 #, python-format
 msgid "Too many failed login attempts. Please try again in %(minutes)d minutes."
 msgstr ""
 "For mange mislykkede innloggingsforsøk. Prøv igjen om %(minutes)d "
 "minutter."
 
-#: app.py:455
+#: app.py:466
 #, python-format
 msgid "Welcome back, %(name)s!"
 msgstr "Velkommen tilbake, %(name)s!"
 
-#: app.py:457
+#: app.py:468
 msgid "Invalid username or password."
 msgstr "Ugyldig brukernavn eller passord."
 
-#: app.py:513
+#: app.py:526
 msgid "Failed to send email. Please try again later."
 msgstr "Klarte ikke å sende e-post. Prøv igjen senere."
 
-#: app.py:516
+#: app.py:529
 msgid "If that email address is registered, a reset link has been sent."
 msgstr "Hvis den e-postadressen er registrert, er en tilbakestillingslenke sendt."
 
-#: app.py:531
+#: app.py:544
 msgid "This reset link is invalid or has expired."
 msgstr "Denne tilbakestillingslenken er ugyldig eller har utløpt."
 
-#: app.py:548
+#: app.py:561
 msgid "Password updated. You can now log in."
 msgstr "Passordet er oppdatert. Du kan nå logge inn."
 
-#: app.py:578
+#: app.py:591
 msgid "Flock name is required."
 msgstr "Flokknavn er påkrevd."
 
-#: app.py:586
+#: app.py:599
 #, python-format
 msgid "Flock '%(name)s' created."
 msgstr "Flokken «%(name)s» ble opprettet."
 
-#: app.py:589
+#: app.py:602
 msgid "You already have a flock with that name."
 msgstr "Du har allerede en flokk med det navnet."
 
-#: app.py:608 app.py:689 app.py:757 app.py:803 app.py:843 app.py:916 app.py:979
-#: app.py:1001 app.py:1196 app.py:1241 app.py:1456 app.py:1535
+#: app.py:621 app.py:702 app.py:770 app.py:816 app.py:856 app.py:929 app.py:992
+#: app.py:1014 app.py:1209 app.py:1254 app.py:1469 app.py:1548
 msgid "Access denied."
 msgstr "Ingen tilgang."
 
-#: app.py:619
+#: app.py:632
 #, python-format
 msgid "Flock '%(name)s' deleted."
 msgstr "Flokken «%(name)s» ble slettet."
 
-#: app.py:634 app.py:686 app.py:1041 app.py:1452 app.py:1531
+#: app.py:647 app.py:699 app.py:1054 app.py:1465 app.py:1544
 msgid "Flock not found."
 msgstr "Flokken ble ikke funnet."
 
-#: app.py:639
+#: app.py:652
 msgid "You don't have access to that flock."
 msgstr "Du har ikke tilgang til den flokken."
 
-#: app.py:772 app.py:878
+#: app.py:785 app.py:891
 msgid "Ring number already in use in this flock."
 msgstr "Ringnummeret er allerede i bruk i denne flokken."
 
-#: app.py:792
+#: app.py:805
 msgid "Bird registered!"
 msgstr "Fuglen er registrert!"
 
-#: app.py:823
+#: app.py:836
 msgid "Starting ring number must be a number."
 msgstr "Startnummeret må være et tall."
 
-#: app.py:825
+#: app.py:838
 msgid "Total count must be between 1 and 500."
 msgstr "Totalt antall må være mellom 1 og 500."
 
-#: app.py:897
+#: app.py:910
 msgid "Bird updated!"
 msgstr "Fuglen er oppdatert!"
 
-#: app.py:911 app.py:948
+#: app.py:924 app.py:961
 msgid "Bird not found."
 msgstr "Fuglen ble ikke funnet."
 
-#: app.py:957
+#: app.py:970
 msgid "Only the flock owner can delete birds."
 msgstr "Bare flokkens eier kan slette fugler."
 
-#: app.py:965
+#: app.py:978
 msgid "Bird deleted."
 msgstr "Fuglen er slettet."
 
-#: app.py:985
+#: app.py:998
 msgid "Date and content are required."
 msgstr "Dato og innhold er påkrevd."
 
-#: app.py:1027
+#: app.py:1040
 msgid "Email address updated."
 msgstr "E-postadresse oppdatert."
 
-#: app.py:1029
+#: app.py:1042
 msgid "That email address is already registered to another account."
 msgstr "Den e-postadressen er allerede registrert på en annen konto."
 
-#: app.py:1043 app.py:1202 sales.py:1132
+#: app.py:1056 app.py:1215 sales.py:1287
 msgid "User not found."
 msgstr "Brukeren ble ikke funnet."
 
-#: app.py:1045 app.py:1204 sales.py:1134
+#: app.py:1058 app.py:1217 sales.py:1289
 msgid "You can't share with yourself."
 msgstr "Du kan ikke dele med deg selv."
 
-#: app.py:1058 app.py:1218
+#: app.py:1071 app.py:1231
 msgid "view & edit"
 msgstr "vis og rediger"
 
-#: app.py:1058 app.py:1218
+#: app.py:1071 app.py:1231
 msgid "view"
 msgstr "vis"
 
-#: app.py:1059
+#: app.py:1072
 #, python-format
 msgid "Flock shared with %(username)s (%(perm)s)."
 msgstr "Flokken er delt med %(username)s (%(perm)s)."
 
-#: app.py:1070 app.py:1233 sales.py:1354
+#: app.py:1083 app.py:1246 sales.py:1518
 msgid "Share removed."
 msgstr "Deling fjernet."
 
-#: app.py:1080
+#: app.py:1093
 msgid "Ring number policy updated."
 msgstr "Retningslinje for ringnummer oppdatert."
 
-#: app.py:1175 app.py:1245
+#: app.py:1188 app.py:1258
 msgid "Hatch not found."
 msgstr "Klekkingen ble ikke funnet."
 
-#: app.py:1219
+#: app.py:1232
 #, python-format
 msgid "Hatch shared with %(username)s (%(perm)s)."
 msgstr "Klekkingen er delt med %(username)s (%(perm)s)."
 
-#: app.py:1260
+#: app.py:1273
 msgid "Hatch deleted."
 msgstr "Klekkingen er slettet."
 
-#: app.py:1315
+#: app.py:1328
 msgid "Incubation days and lockdown day must be numbers."
 msgstr "Rugningsdager og nedlåsingsdag må være tall."
 
-#: app.py:1320
+#: app.py:1333
 msgid ""
 "Incubation days must be at least 1, and lockdown day can't be after hatch"
 " day."
@@ -214,82 +214,82 @@ msgstr ""
 "Rugetiden må være minst 1 dag, og lockdown-dagen kan ikke være etter "
 "klekkedagen."
 
-#: app.py:1356
+#: app.py:1369
 msgid "Hatch started!"
 msgstr "Klekking startet!"
 
-#: app.py:1375
+#: app.py:1388
 msgid "Hatch updated."
 msgstr "Klekking oppdatert."
 
-#: app.py:1426
+#: app.py:1439
 msgid "Log saved."
 msgstr "Logg lagret."
 
-#: app.py:1480
+#: app.py:1493
 msgid "Entry saved."
 msgstr "Oppføring lagret."
 
-#: app.py:1486
+#: app.py:1499
 msgid "Entry deleted."
 msgstr "Oppføring slettet."
 
-#: app.py:1498
+#: app.py:1511
 msgid "Stash logged."
 msgstr "Funn registrert."
 
-#: app.py:1504
+#: app.py:1517
 msgid "Stash entry deleted."
 msgstr "Funnoppføring slettet."
 
-#: app.py:1617
+#: app.py:1630
 msgid "Your account and all data have been permanently deleted."
 msgstr "Kontoen og alle dataene dine er permanent slettet."
 
-#: sales.py:84
+#: sales.py:92
 msgid "unknown"
 msgstr "ukjent"
 
-#: sales.py:86
+#: sales.py:94
 msgid "now"
 msgstr "nå"
 
-#: sales.py:87
+#: sales.py:95
 #, python-format
 msgid "week %(week)d (about %(date)s)"
 msgstr "uke %(week)d (ca. %(date)s)"
 
-#: sales.py:286 sales.py:397 sales.py:1474
+#: sales.py:321 sales.py:445 sales.py:1641
 msgid "Not found."
 msgstr "Ikke funnet."
 
-#: sales.py:325
+#: sales.py:360
 msgid "That status change isn't possible."
 msgstr "Den statusendringen er ikke mulig."
 
-#: sales.py:331
+#: sales.py:366
 msgid "The order was changed in the meantime. Reload and try again."
 msgstr "Bestillingen ble endret i mellomtiden. Last inn på nytt og prøv igjen."
 
-#: sales.py:340
+#: sales.py:375
 #, python-format
 msgid "Vipps: %(error)s. The order was not changed."
 msgstr "Vipps: %(error)s. Bestillingen ble ikke endret."
 
-#: sales.py:344 sales.py:448
+#: sales.py:379 sales.py:496
 #, python-format
 msgid "Not enough eggs in stock: %(eggs)d needed, %(stock)d available."
 msgstr "Ikke nok egg på lager: %(eggs)d trengs, %(stock)d tilgjengelig."
 
-#: sales.py:411 sales.py:428 sales.py:810 sales.py:813
+#: sales.py:459 sales.py:476 sales.py:858 sales.py:862 sales.py:865
 msgid "Choose a product and quantity."
 msgstr "Velg produkt og antall."
 
-#: sales.py:420 templates/sales/order_edit.html:29
+#: sales.py:468 templates/sales/order_edit.html:29
 msgid "Delivered or cancelled orders can't be changed."
 msgstr "Leverte eller kansellerte bestillinger kan ikke endres."
 
-#: sales.py:423 templates/sales/order_edit.html:29
+#: sales.py:471 templates/sales/order_edit.html:29
 msgid ""
 "A Vipps payment has been started for this order. Set it back to waiting "
 "first, which releases the payment."
@@ -297,53 +297,53 @@ msgstr ""
 "En Vipps-betaling er startet for denne bestillingen. Sett den tilbake til"
 " venteliste først, da frigis betalingen."
 
-#: sales.py:431 sales.py:815
+#: sales.py:479 sales.py:867
 #, python-format
 msgid "Quantity must be between 1 and %(max)d."
 msgstr "Antall må være mellom 1 og %(max)d."
 
-#: sales.py:467 sales.py:820 sales.py:1291
+#: sales.py:515 sales.py:872 sales.py:1446
 msgid "Name is required."
 msgstr "Navn må fylles ut."
 
-#: sales.py:473 sales.py:822 sales.py:1285
+#: sales.py:521 sales.py:874 sales.py:1440
 msgid "Enter a valid email address."
 msgstr "Skriv inn en gyldig e-postadresse."
 
-#: sales.py:491
+#: sales.py:539
 msgid "Invalid date."
 msgstr "Ugyldig dato."
 
-#: sales.py:537 templates/sales/public_status.html:19
+#: sales.py:585 templates/sales/public_status.html:19
 msgid "Packaging will be returned."
 msgstr "Emballasjen blir returnert."
 
-#: sales.py:538
+#: sales.py:586
 #, python-format
 msgid "Delivery: %(how)s"
 msgstr "Levering: %(how)s"
 
-#: sales.py:544
+#: sales.py:592
 msgid "pickup"
 msgstr "henting"
 
-#: sales.py:544
+#: sales.py:592
 msgid "delivery at an agreed place"
 msgstr "levering på avtalt sted"
 
-#: sales.py:561
+#: sales.py:609
 #, python-format
 msgid "Confirm your egg order from %(seller)s"
 msgstr "Bekreft eggbestillingen din hos %(seller)s"
 
-#: sales.py:562
+#: sales.py:610
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
 "\n"
 "Please confirm your place on the waiting list by opening this link:\n"
 "\n"
-"%(url)s/confirm\n"
+"%(url)s\n"
 "\n"
 "%(summary)s\n"
 "\n"
@@ -356,7 +356,7 @@ msgstr ""
 "\n"
 "Bekreft plassen din på ventelisten ved å åpne denne lenken:\n"
 "\n"
-"%(url)s/confirm\n"
+"%(url)s\n"
 "\n"
 "%(summary)s\n"
 "\n"
@@ -365,12 +365,12 @@ msgstr ""
 "\n"
 "— RingLog"
 
-#: sales.py:574
+#: sales.py:623
 #, python-format
 msgid "New egg order from %(name)s"
 msgstr "Ny eggbestilling fra %(name)s"
 
-#: sales.py:575
+#: sales.py:624
 #, python-format
 msgid ""
 "%(name)s joined your waiting list.\n"
@@ -385,12 +385,12 @@ msgstr ""
 "\n"
 "%(url)s"
 
-#: sales.py:579
+#: sales.py:628
 #, python-format
 msgid "Egg order cancelled by %(name)s"
 msgstr "%(name)s har kansellert eggbestillingen"
 
-#: sales.py:580
+#: sales.py:629
 #, python-format
 msgid ""
 "%(name)s cancelled their order.\n"
@@ -401,7 +401,7 @@ msgstr ""
 "\n"
 "%(summary)s"
 
-#: sales.py:589
+#: sales.py:638
 msgid ""
 "You can pay with Vipps on the order page. The amount is only reserved, "
 "and is charged when you receive the eggs."
@@ -409,12 +409,12 @@ msgstr ""
 "Du kan betale med Vipps på bestillingssiden. Beløpet blir bare reservert,"
 " og trekkes først når du får eggene."
 
-#: sales.py:591
+#: sales.py:640
 #, python-format
 msgid "Your eggs from %(seller)s are ready"
 msgstr "Eggene dine fra %(seller)s er klare"
 
-#: sales.py:592
+#: sales.py:641
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -441,12 +441,12 @@ msgstr ""
 "\n"
 "— RingLog"
 
-#: sales.py:597
+#: sales.py:646
 #, python-format
 msgid "Your egg order from %(seller)s was cancelled"
 msgstr "Eggbestillingen din hos %(seller)s er kansellert"
 
-#: sales.py:598
+#: sales.py:647
 #, python-format
 msgid ""
 "Hi %(name)s,\n"
@@ -465,38 +465,38 @@ msgstr ""
 "\n"
 "— RingLog"
 
-#: sales.py:621 templates/sales/setup.html:39
+#: sales.py:670 templates/sales/setup.html:48
 msgid "Business name"
 msgstr "Firmanavn"
 
-#: sales.py:621 templates/sales/setup.html:41
+#: sales.py:670 templates/sales/setup.html:50
 msgid "Organisation number"
 msgstr "Organisasjonsnummer"
 
-#: sales.py:622 templates/sales/setup.html:44
+#: sales.py:671 templates/sales/setup.html:53
 msgid "Address"
 msgstr "Adresse"
 
-#: sales.py:622 templates/sales/_seller_info.html:7
+#: sales.py:671 templates/sales/_seller_info.html:7
 #: templates/sales/order_edit.html:34 templates/sales/public_order.html:64
-#: templates/sales/queue.html:89 templates/sales/setup.html:47
+#: templates/sales/queue.html:89 templates/sales/setup.html:56
 msgid "Phone"
 msgstr "Telefon"
 
-#: sales.py:622 templates/forgot_password.html:8
+#: sales.py:671 templates/forgot_password.html:8
 #: templates/sales/order_edit.html:38 templates/sales/public_order.html:58
-#: templates/sales/queue.html:92 templates/sales/setup.html:49
+#: templates/sales/queue.html:92 templates/sales/setup.html:58
 #: templates/settings.html:9
 msgid "Email address"
 msgstr "E-postadresse"
 
-#: sales.py:623 templates/sales/_seller_info.html:9
+#: sales.py:672 templates/sales/_seller_info.html:9
 #: templates/sales/public_terms.html:2 templates/sales/public_terms.html:5
-#: templates/sales/setup.html:52
+#: templates/sales/setup.html:61
 msgid "Terms of sale"
 msgstr "Salgsvilkår"
 
-#: sales.py:645
+#: sales.py:694
 msgid ""
 "The Vipps keys used for this payment are no longer set up. Handle the "
 "payment in the Vipps portal."
@@ -504,51 +504,51 @@ msgstr ""
 "Vipps-nøklene som ble brukt for denne betalingen er ikke lenger satt opp."
 " Håndter betalingen i Vipps-portalen."
 
-#: sales.py:684
+#: sales.py:733
 msgid "Vipps payment started"
 msgstr "Vipps-betaling startet"
 
-#: sales.py:685
+#: sales.py:734
 #, python-format
 msgid "%(amount)s reserved in Vipps"
 msgstr "%(amount)s reservert i Vipps"
 
-#: sales.py:686
+#: sales.py:735
 #, python-format
 msgid "%(amount)s paid with Vipps"
 msgstr "%(amount)s betalt med Vipps"
 
-#: sales.py:687
+#: sales.py:736
 msgid "Refunded in Vipps"
 msgstr "Refundert i Vipps"
 
-#: sales.py:688
+#: sales.py:737
 msgid "Vipps reservation released"
 msgstr "Vipps-reservasjon frigitt"
 
-#: sales.py:689
+#: sales.py:738
 msgid "Vipps payment not completed"
 msgstr "Vipps-betaling ikke fullført"
 
-#: sales.py:745
+#: sales.py:794
 msgid "Fill in all the Vipps keys."
 msgstr "Fyll inn alle Vipps-nøklene."
 
-#: sales.py:774
+#: sales.py:823
 #, python-format
 msgid "Vipps answered: %(error)s"
 msgstr "Vipps svarte: %(error)s"
 
-#: sales.py:861
+#: sales.py:965
 msgid "Too many orders from your network. Please try again later."
 msgstr "For mange bestillinger fra nettverket ditt. Prøv igjen senere."
 
-#: sales.py:868
+#: sales.py:972
 #, python-format
 msgid "You already have %(n)d open orders with this seller."
 msgstr "Du har allerede %(n)d åpne bestillinger hos denne selgeren."
 
-#: sales.py:876
+#: sales.py:979
 msgid ""
 "We couldn't send the confirmation email, so the order was not registered."
 " Please try again later or contact the seller."
@@ -556,85 +556,94 @@ msgstr ""
 "Vi fikk ikke sendt bekreftelsen på e-post, så bestillingen ble ikke "
 "registrert. Prøv igjen senere, eller kontakt selgeren."
 
-#: sales.py:940
+#: sales.py:1025 templates/sales/public_sent.html:5
+#, python-format
+msgid ""
+"We have sent a confirmation link to %(email)s. Open it to confirm your "
+"place on the waiting list."
+msgstr ""
+"Vi har sendt en bekreftelseslenke til %(email)s. Åpne den for å bekrefte "
+"plassen din på ventelisten."
+
+#: sales.py:1095
 msgid "Thanks! You're on the waiting list."
 msgstr "Takk! Du står nå på ventelisten."
 
-#: sales.py:949
+#: sales.py:1104
 msgid "Your order has been cancelled."
 msgstr "Bestillingen din er kansellert."
 
-#: sales.py:959 sales.py:977
+#: sales.py:1114 sales.py:1132
 msgid "Vipps payment isn't available for this order."
 msgstr "Vipps-betaling er ikke tilgjengelig for denne bestillingen."
 
-#: sales.py:968
+#: sales.py:1123
 msgid "This order is already paid."
 msgstr "Denne bestillingen er allerede betalt."
 
-#: sales.py:985
+#: sales.py:1140
 msgid "Vipps isn't available right now. Please try again later."
 msgstr "Vipps er ikke tilgjengelig akkurat nå. Prøv igjen senere."
 
-#: sales.py:1005
+#: sales.py:1160
 msgid "Payment reserved. The amount is charged when you receive the eggs."
 msgstr "Betalingen er reservert. Beløpet trekkes når du får eggene."
 
-#: sales.py:1007
+#: sales.py:1162
 msgid "Waiting for confirmation from Vipps. Reload the page in a moment."
 msgstr "Venter på bekreftelse fra Vipps. Last inn siden på nytt om litt."
 
-#: sales.py:1009
+#: sales.py:1164
 msgid "The payment was not completed."
 msgstr "Betalingen ble ikke fullført."
 
-#: sales.py:1128
+#: sales.py:1283
 msgid "Choose an access level."
 msgstr "Velg tilgangsnivå."
 
-#: sales.py:1148 templates/flocks.html:76 templates/hatch_view.html:119
+#: sales.py:1303 templates/flocks.html:76 templates/hatch_view.html:119
 #: templates/settings.html:67 templates/settings.html:104
 msgid "View only"
 msgstr "Kun visning"
 
-#: sales.py:1148
+#: sales.py:1303
 msgid "Stock and orders"
 msgstr "Lager og bestillinger"
 
-#: sales.py:1148
+#: sales.py:1303
 msgid "Full access"
 msgstr "Full tilgang"
 
-#: sales.py:1149 templates/flocks.html:65 templates/hatches.html:31
+#: sales.py:1304 templates/flocks.html:65 templates/hatches.html:31
 #: templates/settings.html:97
 msgid "Owner"
 msgstr "Eier"
 
-#: sales.py:1206
+#: sales.py:1360
 msgid "Order added to the waiting list."
 msgstr "Bestillingen er lagt til på ventelisten."
 
-#: sales.py:1233
+#: sales.py:1387
 msgid "Order updated."
 msgstr "Bestillingen er oppdatert."
 
-#: sales.py:1258 sales.py:1313
+#: sales.py:1412 sales.py:1477
 msgid "Stock updated."
 msgstr "Lageret er oppdatert."
 
-#: sales.py:1260 sales.py:1368 sales.py:1482
+#: sales.py:1414 sales.py:1532 sales.py:1649
 msgid "Invalid number."
 msgstr "Ugyldig tall."
 
-#: sales.py:1281 sales.py:1287
+#: sales.py:1436 sales.py:1442
 msgid "Settings saved."
 msgstr "Innstillingene er lagret."
 
-#: sales.py:1306 sales.py:1337
+#: sales.py:1461 sales.py:1470 sales.py:1501
 msgid "Saved."
 msgstr "Lagret."
 
-#: sales.py:1320
+#: sales.py:1484
 msgid ""
 "This stock has orders and can't be deleted. Deactivate its products "
 "instead."
@@ -642,28 +651,28 @@ msgstr ""
 "Dette lageret har bestillinger og kan ikke slettes. Deaktiver produktene "
 "i stedet."
 
-#: sales.py:1326
+#: sales.py:1490
 msgid "Name, pack size and price are required."
 msgstr "Navn, antall egg per pakke og pris må fylles ut."
 
-#: sales.py:1344
+#: sales.py:1508
 msgid "This product has orders and can't be deleted. Deactivate it instead."
 msgstr "Produktet har bestillinger og kan ikke slettes. Deaktiver det i stedet."
 
-#: sales.py:1350
+#: sales.py:1514
 #, python-format
 msgid "Shop shared with %(username)s (%(level)s)."
 msgstr "Butikken er delt med %(username)s (%(level)s)."
 
-#: sales.py:1360
+#: sales.py:1524
 msgid "Vipps keys saved and verified."
 msgstr "Vipps-nøklene er lagret og verifisert."
 
-#: sales.py:1363
+#: sales.py:1527
 msgid "The connection to Vipps works."
 msgstr "Tilkoblingen til Vipps fungerer."
 
-#: sales.py:1366
+#: sales.py:1530
 msgid "Vipps keys removed."
 msgstr "Vipps-nøklene er fjernet."
 
@@ -875,9 +884,9 @@ msgid "Notes"
 msgstr "Notater"
 
 #: templates/daily_log.html:66 templates/sales/order_edit.html:53
-#: templates/sales/setup.html:27 templates/sales/setup.html:61
-#: templates/sales/setup.html:192 templates/sales/setup.html:209
-#: templates/settings.html:14
+#: templates/sales/setup.html:36 templates/sales/setup.html:70
+#: templates/sales/setup.html:201 templates/sales/setup.html:218
+#: templates/sales/setup.html:255 templates/settings.html:14
 msgid "Save"
 msgstr "Lagre"
 
@@ -1129,7 +1138,7 @@ msgstr "Slette denne oppføringen?"
 
 #: templates/flock_log.html:84 templates/flock_log.html:152
 #: templates/flocks.html:48 templates/hatch_view.html:26
-#: templates/sales/setup.html:210 templates/view.html:55
+#: templates/sales/setup.html:219 templates/view.html:55
 msgid "Delete"
 msgstr "Slett"
 
@@ -1284,8 +1293,9 @@ msgstr "Opprett"
 #: templates/flocks.html:32 templates/form.html:16 templates/hatch_form.html:11
 #: templates/hatches.html:30 templates/index.html:79
 #: templates/sales/order_edit.html:32 templates/sales/public_order.html:54
-#: templates/sales/queue.html:88 templates/sales/setup.html:182
-#: templates/sales/setup.html:197 templates/sales/setup.html:241
+#: templates/sales/queue.html:88 templates/sales/setup.html:191
+#: templates/sales/setup.html:206 templates/sales/setup.html:244
+#: templates/sales/setup.html:271
 msgid "Name"
 msgstr "Navn"
 
@@ -1581,7 +1591,7 @@ msgstr "Deling"
 msgid "User"
 msgstr "Bruker"
 
-#: templates/hatch_view.html:114 templates/sales/setup.html:93
+#: templates/hatch_view.html:114 templates/sales/setup.html:102
 msgid "Access"
 msgstr "Tilgang"
 
@@ -1595,7 +1605,7 @@ msgstr "Tilbakekall"
 
 #: templates/hatch_view.html:133 templates/hatch_view.html:134
 #: templates/login.html:10 templates/register.html:7
-#: templates/sales/setup.html:91
+#: templates/sales/setup.html:100
 msgid "Username"
 msgstr "Brukernavn"
 
@@ -1603,7 +1613,7 @@ msgstr "Brukernavn"
 msgid "Allow editing"
 msgstr "Tillat redigering"
 
-#: templates/hatch_view.html:143 templates/sales/setup.html:99
+#: templates/hatch_view.html:143 templates/sales/setup.html:108
 #: templates/settings.html:43
 msgid "Share"
 msgstr "Del"
@@ -2096,8 +2106,8 @@ msgstr "Notat"
 msgid "Add a note…"
 msgstr "Legg til et notat…"
 
-#: templates/sales/queue.html:100 templates/sales/setup.html:223
-#: templates/sales/setup.html:242 templates/view.html:92
+#: templates/sales/queue.html:100 templates/sales/setup.html:232
+#: templates/sales/setup.html:272 templates/view.html:92
 msgid "Add"
 msgstr "Legg til"
 
@@ -2207,11 +2217,11 @@ msgstr "Egg fra %(seller)s"
 msgid "No eggs are for sale right now."
 msgstr "Ingen egg til salgs akkurat nå."
 
-#: templates/sales/public_order.html:13 templates/sales/setup.html:197
+#: templates/sales/public_order.html:13 templates/sales/setup.html:206
 msgid "Price"
 msgstr "Pris"
 
-#: templates/sales/public_order.html:13 templates/sales/setup.html:197
+#: templates/sales/public_order.html:13 templates/sales/setup.html:206
 msgid "With returned packaging"
 msgstr "Med retur av emballasje"
 
@@ -2262,15 +2272,6 @@ msgstr "salgsvilkår"
 #: templates/sales/public_sent.html:4
 msgid "Check your email"
 msgstr "Sjekk e-posten din"
-
-#: templates/sales/public_sent.html:5
-#, python-format
-msgid ""
-"We have sent a confirmation link to %(email)s. Open it to confirm your "
-"place on the waiting list."
-msgstr ""
-"Vi har sendt en bekreftelseslenke til %(email)s. Åpne den for å bekrefte "
-"plassen din på ventelisten."
 
 #: templates/sales/public_sent.html:6
 msgid "Unconfirmed orders are deleted after 48 hours."
@@ -2358,7 +2359,7 @@ msgstr ""
 msgid "Sales are turned off. Customers can't see your order page."
 msgstr "Salget er slått av. Kundene kan ikke se bestillingssiden din."
 
-#: templates/sales/queue.html:38 templates/sales/setup.html:163
+#: templates/sales/queue.html:38 templates/sales/setup.html:172
 #, python-format
 msgid "%(num)d egg in stock"
 msgid_plural "%(num)d eggs in stock"
@@ -2369,15 +2370,15 @@ msgstr[1] "%(num)d egg på lager"
 msgid "Set up stock and products first."
 msgstr "Sett opp lager og produkter først."
 
-#: templates/sales/queue.html:44 templates/sales/setup.html:167
+#: templates/sales/queue.html:44 templates/sales/setup.html:176
 msgid "Add eggs"
 msgstr "Legg til egg"
 
-#: templates/sales/queue.html:46 templates/sales/setup.html:171
+#: templates/sales/queue.html:46 templates/sales/setup.html:180
 msgid "Update stock"
 msgstr "Oppdater lager"
 
-#: templates/sales/queue.html:47 templates/sales/setup.html:173
+#: templates/sales/queue.html:47 templates/sales/setup.html:182
 #, python-format
 msgid "Suggested: %(n)d saleable eggs logged since the last addition."
 msgstr "Forslag: %(n)d salgbare egg logget siden forrige påfyll."
@@ -2422,7 +2423,7 @@ msgstr ""
 "Vises for kundene på bestillingssiden og i e-poster. La stå tomt for å "
 "bruke brukernavnet ditt."
 
-#: templates/sales/setup.html:18
+#: templates/sales/setup.html:18 templates/sales/setup.html:25
 msgid "Text on the order page"
 msgstr "Tekst på bestillingssiden"
 
@@ -2430,11 +2431,23 @@ msgstr "Tekst på bestillingssiden"
 msgid "E.g. where you are, pickup times, payment"
 msgstr "F.eks. hvor du holder til, hentetider, betaling"
 
-#: templates/sales/setup.html:20
+#: templates/sales/setup.html:21 templates/sales/setup.html:239
+msgid "Translations"
+msgstr "Oversettelser"
+
+#: templates/sales/setup.html:22 templates/sales/setup.html:240
+msgid ""
+"Shown to customers who use that language. Leave blank to show the "
+"original text."
+msgstr ""
+"Vises til kunder som bruker det språket. La feltet stå tomt for å vise "
+"originalteksten."
+
+#: templates/sales/setup.html:29
 msgid "Contact info for customers"
 msgstr "Kontaktinfo til kunder"
 
-#: templates/sales/setup.html:21
+#: templates/sales/setup.html:30
 msgid ""
 "Sent to the customer when the eggs are ready, e.g. phone number and "
 "pickup address"
@@ -2442,19 +2455,19 @@ msgstr ""
 "Sendes til kunden når eggene er klare, f.eks. telefonnummer og "
 "henteadresse"
 
-#: templates/sales/setup.html:24
+#: templates/sales/setup.html:33
 msgid "Email me when someone joins or leaves the waiting list"
 msgstr "Send meg e-post når noen setter seg på eller går ut av ventelisten"
 
-#: templates/sales/setup.html:26
+#: templates/sales/setup.html:35
 msgid "Add an email address in Settings to get notifications."
 msgstr "Legg inn e-postadresse under Innstillinger for å få varsler."
 
-#: templates/sales/setup.html:32
+#: templates/sales/setup.html:41
 msgid "Business details and terms of sale"
 msgstr "Bedriftsinformasjon og salgsvilkår"
 
-#: templates/sales/setup.html:34
+#: templates/sales/setup.html:43
 msgid ""
 "Shown on your order page. Vipps requires business name, organisation "
 "number, address, phone, email and terms of sale to be visible before you "
@@ -2464,15 +2477,15 @@ msgstr ""
 "organisasjonsnummer, adresse, telefon, e-post og salgsvilkår er synlige "
 "før du kan ta betalt."
 
-#: templates/sales/setup.html:54
+#: templates/sales/setup.html:63
 msgid "Your business details are shown above the terms automatically."
 msgstr "Bedriftsinformasjonen vises automatisk over vilkårene."
 
-#: templates/sales/setup.html:55
+#: templates/sales/setup.html:64
 msgid "Insert template"
 msgstr "Sett inn mal"
 
-#: templates/sales/setup.html:59
+#: templates/sales/setup.html:68
 msgid ""
 "The template is a starting point, not legal advice. Read it and adjust it"
 " to how you sell."
@@ -2480,19 +2493,19 @@ msgstr ""
 "Malen er et utgangspunkt, ikke juridisk rådgivning. Les den og tilpass "
 "den til hvordan du selger."
 
-#: templates/sales/setup.html:62
+#: templates/sales/setup.html:71
 msgid "View terms page"
 msgstr "Se vilkårssiden"
 
-#: templates/sales/setup.html:67
+#: templates/sales/setup.html:76
 msgid "Replace the current terms with the template?"
 msgstr "Erstatte de nåværende vilkårene med malen?"
 
-#: templates/sales/setup.html:75
+#: templates/sales/setup.html:84
 msgid "Share the shop"
 msgstr "Del butikken"
 
-#: templates/sales/setup.html:77
+#: templates/sales/setup.html:86
 msgid ""
 "View only: see stock and orders. Stock and orders: also update stock, add"
 " and edit orders, and mark them ready or delivered. Full access: "
@@ -2502,11 +2515,11 @@ msgstr ""
 "oppdatere lager, legge til og endre bestillinger, og merke dem som klare "
 "eller levert. Full tilgang: alt unntatt Vipps-nøkler og deling."
 
-#: templates/sales/setup.html:85
+#: templates/sales/setup.html:94
 msgid "Remove"
 msgstr "Fjern"
 
-#: templates/sales/setup.html:108
+#: templates/sales/setup.html:117
 msgid ""
 "When an order is ready, the customer can pay with Vipps on the order "
 "page. The amount is only reserved, and is charged when you mark the order"
@@ -2518,43 +2531,43 @@ msgstr ""
 " bestillingen som levert. Kanselleres bestillingen eller settes tilbake i"
 " køen, frigis reservasjonen."
 
-#: templates/sales/setup.html:111
+#: templates/sales/setup.html:120
 msgid "Customers can't pay with Vipps until these business details are filled in:"
 msgstr "Kundene kan ikke betale med Vipps før disse opplysningene er fylt ut:"
 
-#: templates/sales/setup.html:115
+#: templates/sales/setup.html:124
 msgid "Connected"
 msgstr "Tilkoblet"
 
-#: templates/sales/setup.html:116
+#: templates/sales/setup.html:125
 msgid "Not connected"
 msgstr "Ikke tilkoblet"
 
-#: templates/sales/setup.html:117 templates/sales/setup.html:126
+#: templates/sales/setup.html:126 templates/sales/setup.html:135
 msgid "Test environment"
 msgstr "Testmiljø"
 
-#: templates/sales/setup.html:117 templates/sales/setup.html:127
+#: templates/sales/setup.html:126 templates/sales/setup.html:136
 msgid "Production"
 msgstr "Produksjon"
 
-#: templates/sales/setup.html:124
+#: templates/sales/setup.html:133
 msgid "Environment"
 msgstr "Miljø"
 
-#: templates/sales/setup.html:129
+#: templates/sales/setup.html:138
 msgid "Merchant serial number (MSN)"
 msgstr "Salgsstednummer (MSN)"
 
-#: templates/sales/setup.html:136 templates/sales/setup.html:138
+#: templates/sales/setup.html:145 templates/sales/setup.html:147
 msgid "Saved — leave blank to keep"
 msgstr "Lagret — la stå tomt for å beholde"
 
-#: templates/sales/setup.html:142
+#: templates/sales/setup.html:151
 msgid "Let customers pay with Vipps"
 msgstr "La kundene betale med Vipps"
 
-#: templates/sales/setup.html:145
+#: templates/sales/setup.html:154
 msgid ""
 "Find the keys in the Vipps business portal under \"For developers\". The "
 "keys are stored encrypted and are never shown again."
@@ -2562,65 +2575,65 @@ msgstr ""
 "Du finner nøklene i Vipps-portalen under «For utviklere». Nøklene lagres "
 "kryptert og vises aldri igjen."
 
-#: templates/sales/setup.html:147
+#: templates/sales/setup.html:156
 msgid "Save and test"
 msgstr "Lagre og test"
 
-#: templates/sales/setup.html:152
+#: templates/sales/setup.html:161
 msgid "Test connection"
 msgstr "Test tilkoblingen"
 
-#: templates/sales/setup.html:153
+#: templates/sales/setup.html:162
 msgid "Remove the Vipps keys?"
 msgstr "Fjerne Vipps-nøklene?"
 
-#: templates/sales/setup.html:155
+#: templates/sales/setup.html:164
 msgid "Remove keys"
 msgstr "Fjern nøklene"
 
-#: templates/sales/setup.html:169
+#: templates/sales/setup.html:178
 msgid "or set stock to"
 msgstr "eller sett lageret til"
 
-#: templates/sales/setup.html:174
+#: templates/sales/setup.html:183
 #, python-format
 msgid "Production: about %(rate)s saleable eggs per day."
 msgstr "Produksjon: ca. %(rate)s salgbare egg per dag."
 
-#: templates/sales/setup.html:175
+#: templates/sales/setup.html:184
 msgid "Negative numbers remove eggs."
 msgstr "Negative tall trekker fra egg."
 
-#: templates/sales/setup.html:183
+#: templates/sales/setup.html:192
 #, python-format
 msgid "Saleable share of logged eggs (%%)"
 msgstr "Andel salgbare av loggede egg (%%)"
 
-#: templates/sales/setup.html:186
+#: templates/sales/setup.html:195
 msgid "Flocks that produce these eggs"
 msgstr "Flokker som legger disse eggene"
 
-#: templates/sales/setup.html:195
+#: templates/sales/setup.html:204
 msgid "Products"
 msgstr "Produkter"
 
-#: templates/sales/setup.html:197
+#: templates/sales/setup.html:206
 msgid "Eggs per pack"
 msgstr "Egg per pakke"
 
-#: templates/sales/setup.html:197
+#: templates/sales/setup.html:206
 msgid "Active"
 msgstr "Aktiv"
 
-#: templates/sales/setup.html:210
+#: templates/sales/setup.html:219
 msgid "Delete this product?"
 msgstr "Slette dette produktet?"
 
-#: templates/sales/setup.html:216
+#: templates/sales/setup.html:225
 msgid "e.g. Duck eggs, 15"
 msgstr "f.eks. Andeegg, 15"
 
-#: templates/sales/setup.html:227
+#: templates/sales/setup.html:236
 msgid ""
 "Leave \"with returned packaging\" blank if you don't offer a discount for"
 " returned packaging."
@@ -2628,19 +2641,19 @@ msgstr ""
 "La «med retur av emballasje» stå tom hvis du ikke gir rabatt for "
 "returnert emballasje."
 
-#: templates/sales/setup.html:229
+#: templates/sales/setup.html:259
 msgid "Delete this stock and its products?"
 msgstr "Slette dette lageret og produktene?"
 
-#: templates/sales/setup.html:231
+#: templates/sales/setup.html:261
 msgid "Delete stock"
 msgstr "Slett lager"
 
-#: templates/sales/setup.html:237
+#: templates/sales/setup.html:267
 msgid "New stock"
 msgstr "Nytt lager"
 
-#: templates/sales/setup.html:238
+#: templates/sales/setup.html:268
 msgid ""
 "One stock per kind of egg, e.g. \"Duck eggs\" and \"Hen eggs\". Products "
 "(pack sizes) draw from the same stock."

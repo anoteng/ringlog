@@ -4,7 +4,7 @@
 {% block content %}
 <div class="card">
     <h2 style="margin-bottom:0.75rem;">{{ _('Eggs from %(seller)s', seller=seller.name) }}</h2>
-    {% if settings.intro %}<p style="white-space:pre-line; margin-bottom:1rem;">{{ settings.intro }}</p>{% endif %}
+    {% if settings.intro %}<p style="white-space:pre-line; margin-bottom:1rem;">{{ settings|tr('intro') }}</p>{% endif %}
 
     {% if not pools %}
     <p>{{ _('No eggs are for sale right now.') }}</p>
@@ -13,13 +13,13 @@
         <thead><tr><th>{{ _('Product') }}</th><th>{{ _('Price') }}</th><th>{{ _('With returned packaging') }}</th></tr></thead>
         <tbody>
         {% for p in pools %}{% for pr in p.products %}
-            <tr><td>{{ pr.name }}</td><td>{{ pr.price|kr }}</td><td>{{ pr.price_return|kr if pr.price_return is not none else '—' }}</td></tr>
+            <tr><td>{{ pr|tr('name') }}</td><td>{{ pr.price|kr }}</td><td>{{ pr.price_return|kr if pr.price_return is not none else '—' }}</td></tr>
         {% endfor %}{% endfor %}
         </tbody>
     </table>
     {% for p in pools %}
     <p style="font-size:0.9rem; color:#555;">
-        <strong>{{ p.name }}:</strong>
+        <strong>{{ p|tr('name') }}:</strong>
         {{ ngettext('%(num)d order in the queue', '%(num)d orders in the queue', p.queue_orders) }} ·
         {{ _('estimated time for a new order: %(est)s', est=p.est_new|est) }}
     </p>
@@ -36,7 +36,7 @@
                 <label for="product_id">{{ _('Product') }}</label>
                 <select id="product_id" name="product_id" required>
                 {% for p in pools %}{% for pr in p.products %}
-                    <option value="{{ pr.id }}" {{ 'selected' if form.get('product_id') == pr.id|string }}>{{ pr.name }} — {{ pr.price|kr }}</option>
+                    <option value="{{ pr.id }}" {{ 'selected' if form.get('product_id') == pr.id|string }}>{{ pr|tr('name') }} — {{ pr.price|kr }}</option>
                 {% endfor %}{% endfor %}
                 </select>
             </div>

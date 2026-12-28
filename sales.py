@@ -6,6 +6,7 @@ public page (/egg/<username>) and confirm by email; the seller marks orders as
 ready (eggs are taken from stock), delivered or cancelled.
 """
 
+import json
 import math
 import os
 import re
@@ -14,7 +15,7 @@ from datetime import date, datetime, timedelta
 
 import pymysql
 from flask import Blueprint, render_template, request, redirect, url_for, g, flash, jsonify, abort
-from flask_babel import gettext as _, force_locale, format_date
+from flask_babel import gettext as _, force_locale, format_date, get_locale
 
 import app as core
 import vipps
@@ -28,6 +29,9 @@ MAX_PACKS = 20
 ORDERS_PER_IP_PER_HOUR = 5
 OPEN_ORDERS_PER_EMAIL = 3
 UNCONFIRMED_TTL_HOURS = 48
+# Sites whose own order form may post to /egg/<username>/api/order (space-separated origins)
+ORDER_ORIGINS = os.environ.get("ORDER_ORIGINS", "https://egg.noteng.no").split()
+LANG_NAMES = {"nb": "Norsk", "en": "English", "nl": "Nederlands"}
 RATE_DAYS = 14
 HISTORY_DAYS = 30
 
@@ -43,7 +47,11 @@ RETURNS_STOCK = {("ready", "waiting"), ("ready", "cancelled")}
 
 
 class SalesError(Exception):
-    pass
+    """A message for the user. `field` names the form field at fault, `code` the HTTP status
+    used by the public order API."""
+    def __init__(self, message, field=None, code=400):
+        super().__init__(message)
+        self.field, self.code = field, code
 
 
 # ---------------------------------------------------------------------------
@@ -100,13 +108,40 @@ def order_url(token):
     return f"{BASE_URL}/egg/o/{token}"
 
 
+# Seller-written texts (intro, pool and product names) have an optional <field>_i18n column
+# with translations as JSON; the base field covers languages without one.
+
+def translations(row, field):
+    try:
+        d = json.loads(row.get(field + "_i18n") or "{}")
+    except ValueError:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+@bp.app_template_filter("tr")
+def tr(row, field):
+    """row[field] in the current language."""
+    return translations(row, field).get(str(get_locale())) or row[field]
+
+
+def merge_translations(row, field, form, prefix, maxlen):
+    """JSON for <field>_i18n after applying form fields <prefix>_<lang>; absent ones are kept."""
+    d = translations(row, field)
+    for lang in core.SUPPORTED_LANGS:
+        if f"{prefix}_{lang}" in form:
+            d[lang] = _clean(form[f"{prefix}_{lang}"], maxlen)
+    d = {k: v for k, v in d.items() if v}
+    return json.dumps(d, ensure_ascii=False) if d else None
+
+
 # ---------------------------------------------------------------------------
 # Data access
 # ---------------------------------------------------------------------------
 
 def settings_for(user_id):
     row = core.get_db().execute("SELECT * FROM sales_settings WHERE user_id=?", (user_id,)).fetchone()
-    return row or {"user_id": user_id, "enabled": 0, "shop_name": None, "intro": None,
+    return row or {"user_id": user_id, "enabled": 0, "shop_name": None, "intro": None, "intro_i18n": None,
                    "contact_info": None, "notify": 1, "vipps_allowed": 0,
                    "mail_failed_at": None, "mail_error": None,
                    **{k: None for k in COMPANY_FIELDS}}
@@ -119,8 +154,8 @@ COMPANY_FIELDS = {"legal_name": 150, "org_number": 20, "address": 300, "phone": 
 def save_settings(user_id, **fields):
     s = dict(settings_for(user_id))
     s.update(fields)
-    cols = ["enabled", "shop_name", "intro", "contact_info", "notify", *COMPANY_FIELDS]
-    vals = [1 if s["enabled"] else 0, s["shop_name"] or None, s["intro"] or None,
+    cols = ["enabled", "shop_name", "intro", "intro_i18n", "contact_info", "notify", *COMPANY_FIELDS]
+    vals = [1 if s["enabled"] else 0, s["shop_name"] or None, s["intro"] or None, s["intro_i18n"] or None,
             s["contact_info"] or None, 1 if s["notify"] else 0, *[s[k] or None for k in COMPANY_FIELDS]]
     db = core.get_db()
     db.execute(
@@ -161,7 +196,7 @@ def own_product(product_id, user_id):
 
 
 ORDER_SELECT = """
-    SELECT o.*, pr.name AS product_name, pr.pack_size, pr.pool_id, p.name AS pool_name
+    SELECT o.*, pr.name AS product_name, pr.name_i18n AS product_name_i18n, pr.pack_size, pr.pool_id, p.name AS pool_name
     FROM sales_orders o
     JOIN sales_products pr ON pr.id = o.product_id
     JOIN sales_pools p ON p.id = pr.pool_id
@@ -544,7 +579,7 @@ def _send(seller_id, to, subject, body):
 
 def _order_summary(o):
     lines = [
-        f"{o['quantity']} × {o['product_name']} — {fmt_kr(o['quantity'] * o['unit_price'])}",
+        f"{o['quantity']} × {tr(o, 'product_name')} — {fmt_kr(o['quantity'] * o['unit_price'])}",
     ]
     if o["returns_packaging"]:
         lines.append(_("Packaging will be returned."))
@@ -573,10 +608,11 @@ def send_confirmation(o):
         return _send(o["seller_id"], o["customer_email"],
               _("Confirm your egg order from %(seller)s", seller=seller["name"]),
               _("Hi %(name)s,\n\nPlease confirm your place on the waiting list by opening this link:\n\n"
-                "%(url)s/confirm\n\n%(summary)s\n\n"
+                "%(url)s\n\n%(summary)s\n\n"
                 "If you didn't place this order, you can ignore this email; it will be deleted in 48 hours.\n\n"
                 "— RingLog",
-                name=o["customer_name"], url=order_url(o["token"]), summary=_order_summary(o)))
+                name=o["customer_name"], url=f"{order_url(o['token'])}/confirm?lang={o['lang']}",
+                summary=_order_summary(o)))
 
 
 def _notify(o, old, new, by_customer):
@@ -605,7 +641,7 @@ def _notify(o, old, new, by_customer):
                   _("Hi %(name)s,\n\nYour eggs are ready.\n\n%(summary)s\n\n%(contact)s\n\n"
                     "Order status: %(url)s\n\n— RingLog",
                     name=o["customer_name"], summary=_order_summary(o), contact=contact,
-                    url=order_url(o["token"])))
+                    url=f"{order_url(o['token'])}?lang={o['lang']}"))
         if new == "cancelled" and not by_customer and old != "unconfirmed":
             _send(seller["id"], o["customer_email"], _("Your egg order from %(seller)s was cancelled", seller=seller["name"]),
                   _("Hi %(name)s,\n\n%(seller)s has cancelled your order.\n\n%(summary)s\n\n— RingLog",
@@ -811,28 +847,31 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def _clean(value, maxlen):
-    return (value or "").strip()[:maxlen]
+    return str(value or "").strip()[:maxlen]
 
 
 def parse_order_fields(src, seller_id, require_email):
     """Validate order fields from a form or JSON dict. Returns (product, fields) or raises SalesError."""
     try:
         product_id = int(src.get("product_id") or 0)
+    except (TypeError, ValueError, OverflowError):
+        raise SalesError(_("Choose a product and quantity."), "product_id")
+    try:
         quantity = int(src.get("quantity") or 0)
-    except (TypeError, ValueError):
-        raise SalesError(_("Choose a product and quantity."))
+    except (TypeError, ValueError, OverflowError):
+        raise SalesError(_("Choose a product and quantity."), "quantity")
     product = own_product(product_id, seller_id)
     if not product or not product["active"]:
-        raise SalesError(_("Choose a product and quantity."))
+        raise SalesError(_("Choose a product and quantity."), "product_id")
     if not 1 <= quantity <= MAX_PACKS:
-        raise SalesError(_("Quantity must be between 1 and %(max)d.", max=MAX_PACKS))
+        raise SalesError(_("Quantity must be between 1 and %(max)d.", max=MAX_PACKS), "quantity")
     name = _clean(src.get("customer_name"), 100)
     email = _clean(src.get("customer_email"), 254)
     phone = _clean(src.get("customer_phone"), 30)
     if not name:
-        raise SalesError(_("Name is required."))
+        raise SalesError(_("Name is required."), "customer_name")
     if (require_email or email) and not EMAIL_RE.match(email):
-        raise SalesError(_("Enter a valid email address."))
+        raise SalesError(_("Enter a valid email address."), "customer_email")
     delivery = "meet" if src.get("delivery") == "meet" else "pickup"
     returns = src.get("returns_packaging") in (True, "1", "on", "true", 1)
     return product, dict(
@@ -846,6 +885,14 @@ def parse_order_fields(src, seller_id, require_email):
 # Public pages
 # ---------------------------------------------------------------------------
 
+def estimate_for(pool, eggs):
+    """Date a new order of `eggs` eggs could be ready, or None if unknown (after add_public_estimates)."""
+    shortfall = pool["queue_eggs"] + eggs - max(pool["stock"], 0)
+    if shortfall <= 0:
+        return date.today()
+    return date.today() + timedelta(days=math.ceil(shortfall / pool["rate"])) if pool["rate"] > 0 else None
+
+
 def add_public_estimates(seller_id, pools):
     """Per pool: queue_orders, queue_eggs, free_eggs (stock not promised to the queue), rate,
     est_new (estimate for a new order of the smallest pack) and per product est_new."""
@@ -854,18 +901,13 @@ def add_public_estimates(seller_id, pools):
            FROM sales_orders o JOIN sales_products pr ON pr.id=o.product_id
            WHERE o.seller_id=? AND o.status='waiting' GROUP BY pr.pool_id""",
         (seller_id,)).fetchall()}
-    today = date.today()
     for p in pools:
         w = waiting.get(p["id"])
         p["queue_orders"] = w["orders"] if w else 0
         p["queue_eggs"] = int(w["eggs"]) if w else 0
         p["free_eggs"] = max(max(p["stock"], 0) - p["queue_eggs"], 0)
-        p["rate"] = rate = daily_rate(p)
-        p["product_est"] = {}
-        for pr in p["products"]:
-            shortfall = p["queue_eggs"] + pr["pack_size"] - max(p["stock"], 0)
-            p["product_est"][pr["id"]] = today if shortfall <= 0 else (
-                today + timedelta(days=math.ceil(shortfall / rate)) if rate > 0 else None)
+        p["rate"] = daily_rate(p)
+        p["product_est"] = {pr["id"]: estimate_for(p, pr["pack_size"]) for pr in p["products"]}
         p["est_new"] = p["product_est"][p["products"][0]["id"]] if p["products"] else None
 
 
@@ -883,13 +925,15 @@ def public_status_json(username):
         "pools": [{
             "id": p["id"],
             "name": p["name"],
+            "names": translations(p, "name"),
             "free_eggs": p["free_eggs"],
             "queue_orders": p["queue_orders"],
             "queue_eggs": p["queue_eggs"],
             "eggs_per_day": round(p["rate"], 1),
             "est_new_order": _iso(p["est_new"]),
             "products": [{
-                "id": pr["id"], "name": pr["name"], "pack_size": pr["pack_size"],
+                "id": pr["id"], "name": pr["name"], "names": translations(pr, "name"),
+                "pack_size": pr["pack_size"],
                 "price": pr["price"] / 100,
                 "price_return": pr["price_return"] / 100 if pr["price_return"] is not None else None,
                 "est_new_order": _iso(p["product_est"][pr["id"]]),
@@ -908,6 +952,85 @@ def _public_seller(username):
     return seller
 
 
+def place_web_order(seller, src):
+    """Create an unconfirmed order from a customer's form or JSON and email the confirmation
+    link, in the current language. Raises SalesError."""
+    db = core.get_db()
+    ip = core._client_ip()
+    purge_unconfirmed()
+    recent = db.execute(
+        "SELECT COUNT(*) AS n FROM sales_orders WHERE ip=? AND created_at > NOW() - INTERVAL 1 HOUR",
+        (ip,)).fetchone()["n"]
+    if recent >= ORDERS_PER_IP_PER_HOUR:
+        raise SalesError(_("Too many orders from your network. Please try again later."), code=429)
+    product, f = parse_order_fields(src, seller["id"], require_email=True)
+    open_orders = db.execute(
+        """SELECT COUNT(*) AS n FROM sales_orders
+           WHERE seller_id=? AND customer_email=? AND status IN ('unconfirmed','waiting','ready')""",
+        (seller["id"], f["email"])).fetchone()["n"]
+    if open_orders >= OPEN_ORDERS_PER_EMAIL:
+        raise SalesError(_("You already have %(n)d open orders with this seller.", n=open_orders), code=409)
+    order = create_order(seller["id"], product, f["quantity"], f["returns_packaging"],
+                         f["name"], f["email"], f["phone"], f["delivery"], f["delivery_note"],
+                         f["customer_note"], "web", str(get_locale()), ip=ip)
+    if not send_confirmation(order):
+        db.execute("DELETE FROM sales_orders WHERE id=?", (order["id"],))
+        db.commit()
+        raise SalesError(_("We couldn't send the confirmation email, so the order was not "
+                           "registered. Please try again later or contact the seller."), code=503)
+    return order
+
+
+@bp.route("/egg/<username>/api/order", methods=["POST", "OPTIONS"])
+def public_order_api(username):
+    """Public order form as JSON, for a seller's own website. Same fields, limits and email
+    confirmation as the order page. The order token is never returned: the confirmation link
+    must come from the email. JSON is required, so browsers on other origins fail the preflight."""
+    if request.method == "OPTIONS":
+        resp = core.app.make_response(("", 204))
+    else:
+        seller = _public_seller(username)
+        src = request.get_json(silent=True)
+        if not isinstance(src, dict):
+            src = {}
+        lang = src.get("lang")
+        if lang not in core.SUPPORTED_LANGS:
+            lang = "en" if lang else str(get_locale())
+        with force_locale(lang):
+            resp = _order_api_response(seller, src)
+    resp.headers["Vary"] = "Origin"
+    origin = request.headers.get("Origin")
+    if origin in ORDER_ORIGINS:
+        resp.headers["Access-Control-Allow-Origin"] = origin
+        resp.headers["Access-Control-Allow-Methods"] = "POST"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Max-Age"] = "3600"
+    return resp
+
+
+def _order_api_response(seller, src):
+    if src.get("website"):  # honeypot: look successful, store nothing
+        return jsonify({"ok": True})
+    try:
+        o = place_web_order(seller, src)
+    except SalesError as e:
+        resp = jsonify({"ok": False, "error": str(e), "errors": {e.field: str(e)} if e.field else {}})
+        resp.status_code = e.code
+        return resp
+    pool = next(p for p in pools_for(seller["id"]) if p["id"] == o["pool_id"])
+    add_public_estimates(seller["id"], [pool])
+    est = estimate_for(pool, o["eggs"])
+    return jsonify({
+        "ok": True,
+        "message": _("We have sent a confirmation link to %(email)s. Open it to confirm your place "
+                     "on the waiting list.", email=o["customer_email"]),
+        "queue_position": pool["queue_orders"] + 1,
+        "estimated_date": _iso(est),
+        "estimated_text": fmt_est(est),
+        "total": o["quantity"] * o["unit_price"] / 100,
+    })
+
+
 @bp.route("/egg/<username>", methods=["GET", "POST"])
 def public_order(username):
     seller = _public_seller(username)
@@ -918,32 +1041,9 @@ def public_order(username):
     if request.method == "POST":
         if form.get("website"):  # honeypot: humans never see this field
             return redirect(url_for("sales.public_order", username=seller["username"]))
-        db = core.get_db()
-        ip = core._client_ip()
-        purge_unconfirmed()
-        recent = db.execute(
-            "SELECT COUNT(*) AS n FROM sales_orders WHERE ip=? AND created_at > NOW() - INTERVAL 1 HOUR",
-            (ip,)).fetchone()["n"]
         try:
-            if recent >= ORDERS_PER_IP_PER_HOUR:
-                raise SalesError(_("Too many orders from your network. Please try again later."))
-            product, f = parse_order_fields(form, seller["id"], require_email=True)
-            open_orders = db.execute(
-                """SELECT COUNT(*) AS n FROM sales_orders
-                   WHERE seller_id=? AND customer_email=? AND status IN ('unconfirmed','waiting','ready')""",
-                (seller["id"], f["email"])).fetchone()["n"]
-            if open_orders >= OPEN_ORDERS_PER_EMAIL:
-                raise SalesError(_("You already have %(n)d open orders with this seller.", n=open_orders))
-            from flask_babel import get_locale
-            order = create_order(seller["id"], product, f["quantity"], f["returns_packaging"],
-                                 f["name"], f["email"], f["phone"], f["delivery"], f["delivery_note"],
-                                 f["customer_note"], "web", str(get_locale()), ip=ip)
-            if not send_confirmation(order):
-                db.execute("DELETE FROM sales_orders WHERE id=?", (order["id"],))
-                db.commit()
-                raise SalesError(_("We couldn't send the confirmation email, so the order was not "
-                                   "registered. Please try again later or contact the seller."))
-            return render_template("sales/public_sent.html", seller=seller, email=f["email"])
+            order = place_web_order(seller, form)
+            return render_template("sales/public_sent.html", seller=seller, email=order["customer_email"])
         except SalesError as e:
             flash(str(e), "error")
 
@@ -954,7 +1054,6 @@ def public_order(username):
 
 def default_terms():
     """Editable terms-of-sale template in the current language (Norwegian or English)."""
-    from flask_babel import get_locale
     lang = "nb" if str(get_locale()) == "nb" else "en"
     return render_template(f"sales/terms_default.{lang}.txt").strip()
 
@@ -1033,7 +1132,7 @@ def public_pay(token):
         flash(_("Vipps payment isn't available for this order."), "error")
         return back
     ref = f"rl{o['id']}-{secrets.token_hex(6)}"
-    desc = f"{o['quantity']} x {o['product_name']} - {_seller(o)['name']}"
+    desc = f"{o['quantity']} x {tr(o, 'product_name')} - {_seller(o)['name']}"
     try:
         r = client.create_payment(ref, amount, desc, order_url(token) + "/paid")
     except vipps.VippsError as e:
@@ -1252,7 +1351,6 @@ def queue():
 @bp.route("/sales/order", methods=["POST"])
 @core.login_required
 def add_order():
-    from flask_babel import get_locale
     owner = resolve_shop("edit")
     try:
         product, f = parse_order_fields(request.form, owner["id"], require_email=False)
@@ -1333,6 +1431,7 @@ def setup():
             if action == "settings":
                 save_settings(uid, enabled=bool(f.get("enabled")), shop_name=_clean(f.get("shop_name"), 100),
                               intro=_clean(f.get("intro"), 5000),
+                              intro_i18n=merge_translations(settings_for(uid), "intro", f, "intro", 5000),
                               contact_info=_clean(f.get("contact_info"), 2000), notify=bool(f.get("notify")))
                 flash(_("Settings saved."), "success")
             elif action == "company":
@@ -1358,6 +1457,15 @@ def setup():
                     if fid.isdigit() and int(fid) in allowed:
                         db.execute("INSERT INTO sales_pool_flocks (pool_id, flock_id) VALUES (?,?)",
                                    (pool["id"], int(fid)))
+                db.commit()
+                flash(_("Saved."), "success")
+            elif action == "pool_translations":
+                pool = own_pool(int(f.get("pool_id", 0)), uid) or abort(404)
+                db.execute("UPDATE sales_pools SET name_i18n=? WHERE id=?",
+                           (merge_translations(pool, "name", f, "pool", 100), pool["id"]))
+                for pr in db.execute("SELECT * FROM sales_products WHERE pool_id=?", (pool["id"],)).fetchall():
+                    db.execute("UPDATE sales_products SET name_i18n=? WHERE id=?",
+                               (merge_translations(pr, "name", f, f"product_{pr['id']}", 100), pr["id"]))
                 db.commit()
                 flash(_("Saved."), "success")
             elif action == "stock":
@@ -1432,6 +1540,9 @@ def setup():
         p["suggested"] = suggested_add(p)
     return render_template("sales/setup.html", settings=settings_for(uid), pools=pools,
                            flocks=flocks_for_pools(uid), public_url=public_url(owner["username"]),
+                           tr_langs=[(k, v) for k, v in LANG_NAMES.items() if k != owner["lang"]],
+                           translations=translations,
+                           tr_products=lambda p: [(f"product_{pr['id']}", pr) for pr in p["products"]],
                            kr_input=kr_input, vipps_cfg=vipps_row(uid) if level == "owner" else None,
                            shop=shop_param(owner), level=level, shops=shop_menu(owner), owner=owner,
                            shares=shares_for(uid) if level == "owner" else [],

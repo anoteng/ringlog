@@ -15,7 +15,7 @@
         <dt>{{ _('Place in queue') }}</dt><dd>{{ q.position }}</dd>
         <dt>{{ _('Estimated') }}</dt><dd>{{ q.est|est }}</dd>
         {% endif %}
-        <dt>{{ _('Order') }}</dt><dd>{{ o.quantity }} × {{ o.product_name }} — {{ (o.quantity * o.unit_price)|kr }}</dd>
+        <dt>{{ _('Order') }}</dt><dd>{{ o.quantity }} × {{ o|tr('product_name') }} — {{ (o.quantity * o.unit_price)|kr }}</dd>
         {% if o.returns_packaging %}<dt></dt><dd>{{ _('Packaging will be returned.') }}</dd>{% endif %}
         {% if pay_label(o) %}<dt>{{ _('Payment') }}</dt><dd>{{ pay_label(o) }}</dd>{% endif %}
         <dt>{{ _('Delivery') }}</dt>

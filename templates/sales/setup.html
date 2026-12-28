@@ -17,6 +17,15 @@
             <small style="color:#666;">{{ _('Shown to customers on the order page and in emails. Leave empty to use your username.') }}</small></div>
         <div class="form-group"><label>{{ _('Text on the order page') }}</label>
             <textarea name="intro" maxlength="5000" placeholder="{{ _('E.g. where you are, pickup times, payment') }}">{{ settings.intro or '' }}</textarea></div>
+        <details style="margin-bottom:1rem;">
+            <summary style="cursor:pointer; font-size:0.9rem;">{{ _('Translations') }}</summary>
+            <small style="color:#666;">{{ _('Shown to customers who use that language. Leave blank to show the original text.') }}</small>
+            {% set tx = translations(settings, 'intro') %}
+            {% for code, lang_name in tr_langs %}
+            <div class="form-group" style="margin-top:0.5rem;"><label for="intro_{{ code }}">{{ _('Text on the order page') }} ({{ lang_name }})</label>
+                <textarea id="intro_{{ code }}" name="intro_{{ code }}" maxlength="5000">{{ tx.get(code, '') }}</textarea></div>
+            {% endfor %}
+        </details>
         <div class="form-group"><label>{{ _('Contact info for customers') }}</label>
             <textarea name="contact_info" maxlength="2000" placeholder="{{ _('Sent to the customer when the eggs are ready, e.g. phone number and pickup address') }}">{{ settings.contact_info or '' }}</textarea></div>
         <div class="form-group checkbox-group">
@@ -225,6 +234,27 @@
         </tbody>
     </table></div>
     <small style="color:#888;">{{ _('Leave "with returned packaging" blank if you don\'t offer a discount for returned packaging.') }}</small>
+
+    <details style="margin-top:1rem;">
+        <summary style="cursor:pointer; font-size:0.9rem;">{{ _('Translations') }}</summary>
+        <small style="color:#666;">{{ _('Shown to customers who use that language. Leave blank to show the original text.') }}</small>
+        <form method="post" style="margin-top:0.5rem;">
+            <input type="hidden" name="action" value="pool_translations"><input type="hidden" name="pool_id" value="{{ p.id }}">
+            <div style="overflow-x:auto;"><table>
+                <thead><tr><th>{{ _('Name') }}</th>{% for code, lang_name in tr_langs %}<th>{{ lang_name }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                {% for key, row in [('pool', p)] + tr_products(p) %}
+                {% set tx = translations(row, 'name') %}
+                <tr><td>{{ row.name }}</td>
+                    {% for code, lang_name in tr_langs %}
+                    <td><input type="text" name="{{ key }}_{{ code }}" aria-label="{{ row.name }} ({{ lang_name }})" value="{{ tx.get(code, '') }}" maxlength="100" style="width:12rem;"></td>
+                    {% endfor %}</tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+            <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.5rem;">{{ _('Save') }}</button>
+        </form>
+    </details>
 
     <form method="post" style="margin-top:1rem;" onsubmit="return confirm('{{ _('Delete this stock and its products?') }}');">
         <input type="hidden" name="action" value="delete_pool"><input type="hidden" name="pool_id" value="{{ p.id }}">

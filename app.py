@@ -37,6 +37,9 @@ SUPPORTED_LANGS = ["en", "nb", "nl"]
 
 
 def _get_locale():
+    # ?lang= in a link wins; remember_lang() keeps it for the following pages
+    if request.args.get("lang") in SUPPORTED_LANGS:
+        return request.args["lang"]
     if g.user and g.user.get("lang") and g.user["lang"] in SUPPORTED_LANGS:
         return g.user["lang"]
     lang = request.cookies.get("lang")
@@ -46,6 +49,14 @@ def _get_locale():
 
 
 babel = Babel(app, locale_selector=_get_locale)
+
+
+@app.after_request
+def remember_lang(resp):
+    lang = request.args.get("lang")
+    if lang in SUPPORTED_LANGS and request.cookies.get("lang") != lang and not getattr(g, "user", None):
+        resp.set_cookie("lang", lang, max_age=365 * 24 * 3600)
+    return resp
 
 MAIL_FROM    = os.environ.get("MAIL_FROM", "ringlog@noteng.no")
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
@@ -472,7 +483,9 @@ def set_lang(lang):
         db = get_db()
         db.execute("UPDATE users SET lang = ? WHERE id = ?", (lang, g.user["id"]))
         db.commit()
-    resp = redirect(request.referrer or url_for("index"))
+    # drop ?lang= from the page we return to, or it would override the choice
+    back = re.sub(r"([?&])lang=[^&#]*&?", r"\1", request.referrer or url_for("index")).rstrip("?&")
+    resp = redirect(back)
     resp.set_cookie("lang", lang, max_age=365 * 24 * 3600)
     return resp
 
